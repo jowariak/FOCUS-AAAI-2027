@@ -164,6 +164,34 @@ footer a{color:var(--forest)}
   .motion-ready .chart-panel .bar span,.motion-ready .chart-panel:not(.bars-in-view) .bar span{transform:none!important;transition:none!important}
   .methodcard,.resource,.dashboard-preview,.btn{transition:none!important}
 }
+
+/* Results: evidence-first scientific figures based on Tables 3 and 4. */
+.result-subhead{margin:26px 0 20px;max-width:810px}
+.result-subhead .result-index{font-size:11px;letter-spacing:.12em;font-weight:800;color:#64867a}
+.result-subhead h3{font:400 clamp(23px,2.4vw,31px)/1.25 Georgia,"Times New Roman",serif;letter-spacing:-.024em;margin:9px 0 10px;color:#223c37}
+.result-subhead p{color:#53645b;margin:0}
+.mapping-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mapping-card{background:#fffefa;border:1px solid #d4e1d7;padding:22px 23px 24px}
+.mapping-year{font-size:12px;font-weight:780;letter-spacing:.11em;color:#447064;margin-bottom:10px}
+.f1-measure{display:flex;align-items:baseline;gap:12px;margin-bottom:19px;flex-wrap:wrap}
+.f1-measure strong{font:400 33px/1.15 Georgia,"Times New Roman",serif;color:#215d51;letter-spacing:-.035em}
+.f1-measure span{font-size:11px;color:#6b7d72}
+.f1-row{display:flex;justify-content:space-between;gap:8px;margin:13px 0 5px;color:#4c6057;font-size:11px}
+.f1-row b{font-weight:750}
+.f1-track{height:8px;background:#eaf0e9;overflow:hidden}
+.f1-track span{height:100%;display:block}
+.f1-track .f1-focus{background:#296e60}
+.f1-track .f1-base{background:#9eb9ad}
+.results-footnote{font-size:12px;color:#64796d;margin:12px 0 24px}
+.mapping-insights{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding:22px 0 29px;border-top:1px solid #d3dfd6;border-bottom:1px solid #d3dfd6}
+.mapping-insights strong{display:block;font-size:14px;color:#275c51;margin-bottom:5px}
+.mapping-insights p{color:#556860;font-size:13px;line-height:1.7;margin:0}
+.advisory-subhead{margin-top:39px;margin-bottom:23px}
+.advisory-context{display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid #d5e1d8;margin-top:27px;padding-top:22px}
+.advisory-context p{font-size:13px;color:#52675e;margin:0}
+.advisory-context strong{color:#265c51}
+@media(max-width:820px){.mapping-highlights{gap:9px}.mapping-card{padding:18px 15px}.f1-measure strong{font-size:29px}}
+@media(max-width:650px){.mapping-highlights,.mapping-insights,.advisory-context{grid-template-columns:1fr}.mapping-highlights{gap:11px}.advisory-context{gap:18px}}
 </style>
 </head>
 <body>
@@ -182,7 +210,7 @@ footer a{color:var(--forest)}
     <div class="links">
       <a class="btn primary" href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer">View code ↗</a>
       <a class="btn" href="https://pfasdashboard.netlify.app/" target="_blank" rel="noopener noreferrer">Explore the map ↗</a>
-      <a class="btn" href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer">Earlier preprint ↗</a>
+      <a class="btn" href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer">Extended preprint ↗</a>
     </div>
     <p class="authors">Jowaria Khan · Alexa Friedman · Sydney Evans · Rachel Klein · Runzi Wang · Katherine E. Manz · Kaley Beins · David Q. Andrews · Elizabeth Bondi-Kelly</p>
     <p class="institutions">University of Michigan · Environmental Working Group · UC Davis</p>
@@ -255,7 +283,52 @@ footer a{color:var(--forest)}
   <div class="model-flow" role="group" aria-label="Simplified FOCUS prediction pipeline"><div class="flow-unit">Environmental raster inputs</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-unit">Shared foundation encoder</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-unit out">Contamination map + fish advisory</div></div>
 </div></section>
 <section id="results"><div class="wrap">
-  <div class="section-head" data-reveal><div class="eyebrow">Results</div><h2>Improving safety-sensitive decisions.</h2><p class="section-lede">The AAAI 2027 experiments compare decision-focused learning with concentration-only training under the same EPA-methodology consumption rule.</p></div>
+  <div class="section-head" data-reveal>
+    <div class="eyebrow">Results</div>
+    <h2>Contamination mapping and fish-consumption decisions.</h2>
+    <p class="section-lede">The experiments evaluate contamination mapping, data efficiency, and decision-focused fish advisories across 2008, 2019, and 2022 using held-out monitoring observations.</p>
+  </div>
+  <div class="result-subhead" data-reveal>
+    <div class="result-index">01 / CONTAMINATION MAPPING</div>
+    <h3>Learning better risk maps from sparse observations</h3>
+    <p>Hydrology-informed confidence weighting improves macro F1 over standard focal loss across all three years (Table 3).</p>
+  </div>
+  <div class="mapping-highlights">
+    <article class="mapping-card" data-reveal>
+      <div class="mapping-year">2008</div>
+      <div class="f1-measure"><strong>67 ± 2%</strong><span>FOCUS macro F1</span></div>
+      <div class="f1-row"><span>FOCUS</span><b>67 ± 2</b></div>
+      <div class="f1-track"><span class="f1-focus" style="width:67%"></span></div>
+      <div class="f1-row"><span>Standard focal</span><b>36 ± 3</b></div>
+      <div class="f1-track"><span class="f1-base" style="width:36%"></span></div>
+    </article>
+    <article class="mapping-card" data-reveal>
+      <div class="mapping-year">2019</div>
+      <div class="f1-measure"><strong>73 ± 2%</strong><span>FOCUS macro F1</span></div>
+      <div class="f1-row"><span>FOCUS</span><b>73 ± 2</b></div>
+      <div class="f1-track"><span class="f1-focus" style="width:73%"></span></div>
+      <div class="f1-row"><span>Standard focal</span><b>57 ± 1</b></div>
+      <div class="f1-track"><span class="f1-base" style="width:57%"></span></div>
+    </article>
+    <article class="mapping-card" data-reveal>
+      <div class="mapping-year">2022</div>
+      <div class="f1-measure"><strong>79 ± 2%</strong><span>FOCUS macro F1</span></div>
+      <div class="f1-row"><span>FOCUS</span><b>79 ± 2</b></div>
+      <div class="f1-track"><span class="f1-focus" style="width:79%"></span></div>
+      <div class="f1-row"><span>Standard focal</span><b>53 ± 3</b></div>
+      <div class="f1-track"><span class="f1-base" style="width:53%"></span></div>
+    </article>
+  </div>
+  <p class="results-footnote">Bars use an absolute 0–100% macro F1 scale. Values are mean ± standard deviation (three runs); evaluation uses directly measured test sites, not expanded training labels.</p>
+  <div class="mapping-insights" data-reveal>
+    <div><strong>Data-efficient pretraining</strong><p>Task-specific pretraining improves F1 relative to random initialization at 25%, 50%, and 75% labeled-data budgets, with the greatest benefit in the 2008 dataset, which has the fewest labels.</p></div>
+    <div><strong>Independent fish-tissue validation</strong><p>On 114 independently collected MPART samples, the 2019 model achieves <b>85 ± 2% accuracy</b>, <b>72 ± 1% F1</b>, <b>75 ± 1% precision</b>, and <b>70 ± 2% recall</b>.</p></div>
+  </div>
+  <div class="result-subhead advisory-subhead" data-reveal>
+    <div class="result-index">02 / DECISION-FOCUSED ADVISORIES</div>
+    <h3>Reducing unsafe fish-consumption over-recommendations</h3>
+    <p>We compare decision-focused learning with concentration-only Huber-loss training under the same EPA-methodology consumption rule (Table 4).</p>
+  </div>
   <div class="results-wrap">
     <div class="chart-panel" data-reveal>
       <h3>Mean unsafe excess in predicted fish consumption</h3>
@@ -288,6 +361,10 @@ footer a{color:var(--forest)}
     <tr><td>Mean decision cost</td><td>0.215 ± 0.008</td><td class="best">0.202 ± 0.014</td></tr>
   </tbody></table></div>
   <p class="table-note">Mean ± standard deviation across three runs. Results were evaluated at held-out measured observations, not against dense ground truth.</p></details>
+  <div class="advisory-context" data-reveal>
+    <p><strong>Advisory calibration.</strong> In 2008, 2019, and 2022 respectively, 100%, 87%, and 81% of detected observations are within 0.5 meals/month of the measured-concentration advisory; 100%, 96%, and 92% are within one meal/month.</p>
+    <p><strong>Comparison with published Michigan guidance.</strong> Against independent MPART-related Eat Safe Fish guidance, predicted advisories have 1.94 meals/month MAE and 0.10 mean unsafe excess.</p>
+  </div>
 </div></section>
 <section class="deployment"><div class="wrap deployment-grid">
   <div><div class="eyebrow">Research to practice</div><h2>Explore predictions on the public PFAS map.</h2><p>The interactive dashboard brings national-scale model predictions together with monitoring observations and uncertainty layers. It was developed iteratively with environmental agency and nonprofit stakeholders.</p>
@@ -316,9 +393,9 @@ footer a{color:var(--forest)}
   <div class="resources-grid">
     <a class="resource" data-reveal href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer"><strong>Implementation</strong><span>Training and evaluation code for FOCUS.</span><i>GitHub ↗</i></a>
     <a class="resource" data-reveal href="https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing" target="_blank" rel="noopener noreferrer"><strong>Environmental data</strong><span>Processed samples and available raster resources.</span><i>Data folder ↗</i></a>
-    <a class="resource" data-reveal href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer"><strong>Earlier preprint</strong><span>FOCUS preprint preceding the new decision-focused component.</span><i>arXiv ↗</i></a>
+    <a class="resource" data-reveal href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer"><strong>Extended preprint</strong><span>FOCUS manuscript available on arXiv.</span><i>arXiv ↗</i></a>
   </div>
-  <div class="caution"><strong>Use and limitations.</strong> FOCUS predictions are intended for screening and follow-up sampling prioritization, not as replacements for laboratory measurements or official fish-consumption advisories. The model has been developed and evaluated on U.S. monitoring data; missing sources, sparse observations, and complex flow can affect predictions.</div>
+  <div class="caution"><strong>Use and limitations.</strong> FOCUS predictions are intended for screening and follow-up sampling prioritization, not as replacements for laboratory measurements or official fish-consumption advisories. </div>
 </div></section>
 </main>
 <footer><div class="wrap footer-inner"><span>FOCUS on Contamination · AAAI 2027 AI for Social Impact</span><span>University of Michigan · Environmental Working Group · UC Davis</span></div></footer>
