@@ -2,7 +2,7 @@
 
 **Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS**
 
-[Project website](https://jowariak.github.io/FOCUS-AAAI-2027/) · [Interactive PFAS map](https://pfasdashboard.netlify.app/) · [Extended manuscript](https://arxiv.org/abs/2502.14894) · [Data](https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing)
+[Project website](https://jowariak.github.io/FOCUS-AAAI-2027/) · [Interactive PFAS map](https://pfasdashboard.netlify.app/) · [Earlier FOCUS preprint (pre-DFL)](https://arxiv.org/abs/2502.14894) · [Data](https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing)
 
 FOCUS (**Framework for Environmental Contamination Under Sparse Supervision**) learns to map per- and polyfluoroalkyl substance (PFAS) contamination from environmental raster data and to predict PFOS-based fish-consumption recommendations. It combines (1) task-specific masked-autoencoder pretraining on environmental proxy rasters, (2) hydrology-informed confidence-weighted segmentation under sparse, expanded labels, and (3) an attention-based, hydrology-aware advisory head trained against an asymmetric downstream decision loss.
 
@@ -125,4 +125,4 @@ FOCUS was developed on U.S. monitoring data. Missing sources, noisy/uneven sampl
 
 ## Citation
 
-Please cite the AAAI 2027 paper *FOCUS on Contamination: Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS* by Khan et al. See the [extended manuscript](https://arxiv.org/abs/2502.14894) for the latest version hosted there; confirm title/version metadata before substituting a BibTeX entry.
+Please cite the AAAI 2027 paper *FOCUS on Contamination: Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS* by Khan et al. The [earlier FOCUS preprint](https://arxiv.org/abs/2502.14894) does not yet contain the newer decision-focused AAAI 2027 contribution. Use the final AAAI 2027 paper once its public PDF and citation metadata are available.
