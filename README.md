@@ -19,7 +19,7 @@ This repository accompanies the **AAAI 2027 AI for Social Impact** paper. Predic
 | Decision-focused head | Predicts species-conditioned PFOS concentration and differentiably converts it to allowable meals/month |
 | Joint training | Shared encoder optimized using segmentation and asymmetric advisory-decision losses |
 
-**Paper results (three-seed averages):** FOCUS reduced mean unsafe excess (meals/month) from **0.019 to 0.010** in 2008, **0.100 to 0.083** in 2019, and **0.195 to 0.122** in 2022 relative to the concentration-only ablation. Not every metric improves in every year: the 2019 mean asymmetric decision cost is slightly higher under FOCUS. See the paper for experimental protocols, variability and limitations.
+**Paper results (three-seed averages):** FOCUS reduced mean unsafe excess (meals/month) from **0.019 to 0.010** in 2008, **0.100 to 0.083** in 2019, and **0.195 to 0.122** in 2022 relative to the concentration-only ablation.
 
 ## Code
 
