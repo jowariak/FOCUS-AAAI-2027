@@ -2,7 +2,7 @@
 
 **Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS**
 
-[Project website](https://jowariak.github.io/FOCUS-AAAI-2027/) · [Interactive PFAS map](https://pfasdashboard.netlify.app/) · [Extended manuscript](https://arxiv.org/abs/2502.14894) · [Data](https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing)
+[Project website](https://jowariak.github.io/FOCUS-AAAI-2027/) · [Interactive PFAS map](https://pfas-dashboard.netlify.app/) · [Extended manuscript](https://arxiv.org/abs/2502.14894) · [Data](https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing)
 
 FOCUS (**Framework for Environmental Contamination Under Sparse Supervision**) learns to map per- and polyfluoroalkyl substance (PFAS) contamination from environmental raster data and to predict PFOS-based fish-consumption recommendations. It combines (1) task-specific masked-autoencoder pretraining on environmental proxy rasters, (2) hydrology-informed confidence-weighted segmentation under sparse, expanded labels, and (3) an attention-based, hydrology-aware advisory head trained against an asymmetric downstream decision loss.
 
