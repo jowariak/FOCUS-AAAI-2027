@@ -305,7 +305,7 @@ def create_noise_masks(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data-root", type=Path, default=Path("/nfs/turbo/coe-ecbk/jowaria"))
+    parser.add_argument("--data-root", type=Path, default=Path("/path"))
     parser.add_argument("--year", type=int, choices=sorted(COORDINATE_FILES), default=DEFAULT_YEAR,
                         help="Year used in the default split directory names; labels are inferred per patch.")
     parser.add_argument("--coordinates-file", type=Path,
