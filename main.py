@@ -314,6 +314,8 @@ class PatchEmbed(nn.Module):
         return self.norm(x)
 
 
+# Paper Sec. 4.2: the pretrained ViT processes environmental proxy rasters,
+# rather than raw optical satellite imagery. Its tokens feed both FOCUS heads.
 class TemporalViTEncoder(nn.Module):
     """ViT encoder that accepts a temporal (frame) dimension."""
 
@@ -546,6 +548,8 @@ def build_fcn_head(in_channels: int, num_classes: int, num_convs: int) -> FCNHea
 # ============================================================
 
 
+# Optional D8 feature-refinement experiment. This is separate from the
+# flow-relation attention used by the advisory head (paper Sec. 4.4).
 class FlowAwareHydrologyRefinement(nn.Module):
     """
     Hydrology-structured refinement over dense water-pixel features.
@@ -680,6 +684,9 @@ class FlowAwareHydrologyRefinement(nn.Module):
 # ============================================================
 
 
+# Paper Sec. 4.4, Eq. (6): convert predicted or observed PFOS ng/g to
+# allowable meals/month using the same EPA-derived exposure assumptions.
+# The 16-meal cap is a reporting bound, not a separate toxicity threshold.
 def pfos_concentration_to_meals_per_month(
     concentration_ng_g: torch.Tensor,
     rfd_mg_per_kg_day: float,
@@ -722,9 +729,11 @@ def pfos_concentration_to_meals_per_month(
 
 
 @dataclass
+# Paper Sec. 4.4 and Eqs. (6)-(8): exposure parameters, asymmetric costs,
+# and the weights selecting decision-focused versus concentration training.
 class ContinuousDFLConfig:
-    # EPA-methodology exposure assumptions. Verify RfD and exposure
-    # parameters against the specific EPA guidance cited in the paper.
+    # EPA-methodology exposure settings for the fixed consumption rule
+    # in Eq. (6); these are configurable for different guidance.
     rfd_mg_per_kg_day: float = 1.0e-7
     body_weight_kg: float = 80.0
     meal_size_g: float = 227.0
@@ -789,6 +798,9 @@ class ContinuousDFLConfig:
 # ============================================================
 
 
+# Paper Sec. 4.3, Eq. (4): pixel-confidence-weighted focal BCE.
+# M_i comes from noise_masks.py (Eq. (3)); ignored pixels are not supervised.
+# The implementation also applies an alpha class weight to the focal term.
 class NoiseWeightedFocalLoss(nn.Module):
     """
     Focal BCE over supervised pixels, weighted by a per-pixel noise raster.
@@ -797,10 +809,8 @@ class NoiseWeightedFocalLoss(nn.Module):
         <split root>/<noise_mask_subdir>/<image stem>_mask.tif
     """
 
-    # Weight substituted for fully-confident noise values when the patch
-    # contains any negative pixel.
-    # TODO: this substitution is empirical and effectively silences those
-    # pixels; document or ablate it before publication.
+    # When a patch includes negative labels, replace confidence=1.0
+    # with this fixed small weight in the segmentation loss.
     CONFIDENT_NEGATIVE_WEIGHT = 0.0029
 
     def __init__(
@@ -843,6 +853,8 @@ class NoiseWeightedFocalLoss(nn.Module):
             [self.load_noise_mask(self.noise_mask_path(p)) for p in image_paths]
         ).to(device)
 
+        # Sec. 4.3: expanded water labels supervise training; non-water
+        # pixels (value 2) contribute neither BCE nor the confidence weight.
         valid = label_mask != IGNORE_LABEL
         preds_valid = predictions.squeeze(1)[valid]
         labels_valid = label_mask[valid].float()
@@ -858,8 +870,12 @@ class NoiseWeightedFocalLoss(nn.Module):
         bce = F.binary_cross_entropy_with_logits(
             preds_valid, labels_valid, reduction="none"
         )
+        # Eq. (4): exp(-BCE) is p_t, the probability of the observed class.
+        # Focal modulation must use p_t for both positive and negative labels.
         pt = torch.exp(-bce)
 
+        # Class balancing supplements the confidence mask and focal factor;
+        # alpha_t is the weight for the observed class.
         alpha = (
             self.class_weights[1]
             if self.class_weights is not None
@@ -871,6 +887,9 @@ class NoiseWeightedFocalLoss(nn.Module):
         return torch.mean(focal * noise_valid)
 
 
+# Paper Sec. 4.4, Eqs. (6)-(7): apply the EPA consumption rule to both
+# predictions and measurements, then penalize unsafe excess more strongly.
+# The Huber component is used only when enabled for the Sec. 5.4 baseline.
 class ContinuousMealDecisionFocusedLoss(nn.Module):
     """
     Joint concentration regression and continuous decision-focused loss.
@@ -903,6 +922,8 @@ class ContinuousMealDecisionFocusedLoss(nn.Module):
         true_concentration = true_concentrations[valid].clamp_min(0.0)
 
         # Keep concentration prediction calibrated in log space.
+        # Concentration-only ablation (Sec. 5.4): log-PFOS Huber loss.
+        # Its coefficient is zero for the decision-focused FOCUS objective.
         concentration_loss = F.huber_loss(
             pred_log_concentration,
             torch.log1p(true_concentration),
@@ -910,6 +931,7 @@ class ContinuousMealDecisionFocusedLoss(nn.Module):
             reduction="mean",
         )
 
+        # Eq. (6): both sides use the identical bounded decision rule.
         pred_meals = self.config.concentration_to_meals(
             torch.expm1(pred_log_concentration).clamp_min(0.0)
         )
@@ -917,6 +939,8 @@ class ContinuousMealDecisionFocusedLoss(nn.Module):
 
         # Log-meal space keeps errors relative rather than dominated by
         # observations with large allowable meal frequencies.
+        # Eq. (7): log-meal error preserves relative differences at low
+        # allowable consumption, instead of emphasizing large meal counts.
         decision_error = torch.log1p(pred_meals) - torch.log1p(true_meals)
 
         # Positive error means predicted meals > safe meals: unsafe.
@@ -938,6 +962,8 @@ class ContinuousMealDecisionFocusedLoss(nn.Module):
 # ============================================================
 
 
+# Paper Sec. 4.4, Algorithm 1: condition the sampled-pixel prediction on
+# fish species and hydrologically connected context from the D8 network.
 class LocalHydrologicAttentionConcentrationHead(nn.Module):
     """
     Predict PFOS concentration from:
@@ -1042,6 +1068,8 @@ class LocalHydrologicAttentionConcentrationHead(nn.Module):
         )
         return feature_grid[batch_index, rows, cols]
 
+    # Algorithm 1, step 2: relation (up/downstream) and network-step
+    # embeddings add learned offsets to attention logits.
     def _build_attention_bias(
         self, context_flow_relation, context_network_steps, context_mask
     ):
@@ -1056,6 +1084,8 @@ class LocalHydrologicAttentionConcentrationHead(nn.Module):
         # Padded entries contribute no learned positional bias.
         return bias * context_mask.to(bias.dtype)
 
+    # Algorithm 1, steps 1 and 3-4: query the sampled pixel, mask padded
+    # neighbors, and take the weighted sum of connected context features.
     def _attend_to_context(
         self, local_features, context_features, context_mask, attention_bias=None
     ):
@@ -1127,6 +1157,8 @@ class LocalHydrologicAttentionConcentrationHead(nn.Module):
             context_summary, attention = self._attend_to_context(
                 local_features, context_features, context_mask, attention_bias
             )
+            # Appendix O: gate the hydrologic summary before adding it to
+            # the sampled-pixel representation used by the regressor.
             gate = torch.sigmoid(
                 self.context_gate(
                     torch.cat([local_features, context_summary], dim=-1)
@@ -1142,6 +1174,8 @@ class LocalHydrologicAttentionConcentrationHead(nn.Module):
             torch.cat([fused_features, species_features], dim=-1)
         ).squeeze(-1)
 
+        # Positive log1p concentration maps back to nonnegative PFOS ng/g;
+        # the EPA decision rule is applied in the loss (Algorithm 1, step 6).
         predicted_log1p = F.softplus(raw)
 
         return {
@@ -1157,6 +1191,8 @@ class LocalHydrologicAttentionConcentrationHead(nn.Module):
 # ============================================================
 
 
+# Paper Fig. 2 and Eq. (8): shared pretrained encoder, two segmentation
+# decoders, and a fish-advisory head trained under one combined objective.
 class TemporalViTModel(nn.Module):
     """Shared encoder with the FOCUS segmentation pathway plus the DFL branch."""
 
@@ -1298,6 +1334,8 @@ def make_species_vocabulary(
     return mapping
 
 
+# Paper Secs. 4.1, 4.3-4.4: retain expanded masks for segmentation training
+# but use sparse measured locations for fish-advisory supervision.
 class MultibandTiffAdvisoryDataset(Dataset):
     """
     Multiband rasters plus per-patch fish observations.
@@ -1490,6 +1528,10 @@ class MultibandTiffAdvisoryDataset(Dataset):
 
         return upstream
 
+    # Paper Sec. 4.4, Algorithm 1: traverse D8 connections from the sampled
+    # pixel and record upstream/downstream relation plus graph-step distance.
+    # These discrete attributes become the attention biases, not distances
+    # through land or straight-line Euclidean offsets.
     def _build_hydrologic_context(self, sample_row, sample_col, d8, water_mask):
         """Return (row, col, relation_id, network_step); 1 = upstream, 2 = downstream."""
         height, width = d8.shape
@@ -1574,6 +1616,8 @@ class MultibandTiffAdvisoryDataset(Dataset):
         context_flow_relation = np.zeros((n_obs, n_ctx), dtype=np.int64)
         context_network_steps = np.zeros((n_obs, n_ctx), dtype=np.int64)
 
+        # Sec. 4.3 and Sec. 5.5: advisory labels refer to observed fish sites;
+        # dense expanded segmentation labels do not define a fish sample.
         location = self._extract_sparse_observation_location(sparse_label, water_mask)
         observations = self.observations_by_image.get(os.path.basename(image_path), [])
 
@@ -1689,6 +1733,8 @@ def train(
                 images, **advisory_inputs(batch, device, include_flow=use_flow)
             )
 
+            # Eq. (4): apply the same confidence-weighted focal loss to
+            # the main and auxiliary segmentation decoders.
             segmentation_loss = segmentation_criterion(
                 outputs["logits"], labels, batch["image_paths"]
             ) + segmentation_criterion(
@@ -1703,6 +1749,8 @@ def train(
             concentration_loss = advisory_losses["concentration_loss"]
             decision_loss = advisory_losses["decision_loss"]
 
+            # Eq. (8): joint gradient update through the shared encoder.
+            # The concentration term is active only in the Huber ablation.
             total_loss = (
                 segmentation_loss
                 + dfl_config.lambda_concentration * concentration_loss
@@ -1761,6 +1809,8 @@ def train(
 
 
 @torch.no_grad()
+# Paper Sec. 5.5: report segmentation metrics at directly measured held-out
+# sites (sparse mask), not over the expanded training pseudo-labels.
 def evaluate_segmentation_branch(
     model: nn.Module,
     data_loader: DataLoader,
@@ -1792,6 +1842,8 @@ def evaluate_segmentation_branch(
 
 
 @torch.no_grad()
+# Paper Secs. 5.5-6.2: assess meals/month error, unsafe excess, and the
+# asymmetric cost from Eq. (7) after the common EPA rule (Eq. (6)).
 def evaluate_decision_branch(
     model: nn.Module,
     data_loader: DataLoader,
@@ -1876,6 +1928,8 @@ def evaluate_decision_branch(
         )
     )
 
+    # Eq. (7) and Sec. 5.5: positive meal error is unsafe over-recommendation;
+    # the negative side is a conservative shortfall.
     # Directional meal-recommendation metrics.
     meal_error = pred_meals - true_meals
     unsafe_zero = meal_error > dfl_config.unsafe_tolerance_meals

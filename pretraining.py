@@ -23,6 +23,8 @@ import torch.nn.functional as F
 
 
 
+# Optional channel-reweighting block for multiband environmental imagery.
+# The default MAE encoder path below does not use this block.
 class ChannelAttention(nn.Module):
     def __init__(self, in_chans, reduction_ratio=16):
         super().__init__()
@@ -46,6 +48,8 @@ class ChannelAttention(nn.Module):
         return x * attention
 
 
+# Optional local feature block retained from pretraining experiments.
+# It is not part of the active masked-autoencoder forward pass.
 class Residual3DConv(nn.Module):
     def __init__(self, in_chans, out_chans, kernel_size=3, stride=1, padding=1):
         super().__init__()
@@ -119,6 +123,8 @@ def get_3d_sincos_pos_embed(embed_dim, grid_size, cls_token=False):
     return pos_embed
 
 
+# Paper Sec. 4.2: turn each multichannel environmental raster patch into
+# ViT tokens using a spatial/tubelet projection, before masked pretraining.
 class PatchEmbed(nn.Module):
     """ Frames of 2D Images to Patch Embedding
     The 3D version of timm.models.vision_transformer.PatchEmbed
@@ -160,6 +166,9 @@ class PatchEmbed(nn.Module):
         return x
 
 
+# Paper Sec. 4.2 and Appendix O: self-supervised masked reconstruction on
+# environmental proxy rasters. The pretrained encoder initializes the
+# shared segmentation/advisory representation shown in Fig. 2.
 class MaskedAutoencoderViT(nn.Module):
     """ Masked Autoencoder with VisionTransformer backbone
     """
@@ -264,6 +273,8 @@ class MaskedAutoencoderViT(nn.Module):
         imgs = rearrange(x, 'b (t h w) (tub p q c) -> b c (t tub) (h p) (w q)', h=num_p, w=num_p, tub=tub, p=p, q=p)
         return imgs
 
+    # Sec. 4.2: draw a different masked-token subset per training image;
+    # ids_restore records the original order for decoder reconstruction.
     def random_masking(self, x, mask_ratio):
         """
         Perform per-sample random masking by per-sample shuffling.
@@ -291,6 +302,8 @@ class MaskedAutoencoderViT(nn.Module):
 
         return x_masked, mask, ids_restore
 
+    # Sec. 4.2: encode only visible proxy-raster tokens (plus CLS) during
+    # masked pretraining, without using PFAS concentration labels.
     def forward_encoder(self, x, mask_ratio):
         
         #x = self.residual_3d_conv(x)
@@ -320,6 +333,8 @@ class MaskedAutoencoderViT(nn.Module):
 
         return x, mask, ids_restore
 
+    # Sec. 4.2: reinsert learned mask tokens, undo token shuffling, then
+    # reconstruct every environmental raster patch from decoder features.
     def forward_decoder(self, x, ids_restore):
        
         x = self.decoder_embed(x)
@@ -347,6 +362,8 @@ class MaskedAutoencoderViT(nn.Module):
 
         return x
 
+    # Masked reconstruction objective from Sec. 4.2: mean Huber error on
+    # removed raster tokens only; visible patches do not contribute.
     def forward_loss(self, imgs, pred, mask):
         """
         imgs: B, C, T, H, W
@@ -412,6 +429,8 @@ def preprocess_image(image, means, stds):
 import torchvision.transforms as transforms
 
 
+# Paper Sec. 4.1 and Sec. 4.2: load environmental proxy bands and normalize
+# each channel before self-supervised masked reconstruction.
 class MultibandTiffDataset(Dataset):
     def __init__(self, directory_paths, bands, data_mean, data_std, random_cropping=False):
         self.file_paths = []
@@ -451,6 +470,8 @@ from tqdm import tqdm
 
 
 
+# Sec. 4.2: pretrained weights are learned from unlabeled raster patches;
+# the segmentation and advisory objectives are introduced during fine-tuning.
 def train_epoch(model, dataloader, optimizer, device, mask_ratio):
     model.train()
     running_loss = 0.0

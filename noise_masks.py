@@ -62,11 +62,15 @@ FLOW_MISMATCH = 0.3
 FLOW_BACKGROUND = 0.2
 
 # Weights for land cover, source distance, flow and sample proximity.
+# Paper Sec. 4.3, Eq. (3): land cover, discharger proximity, D8 flow,
+# and sampled-point proximity contribute 20%, 40%, 30%, and 10%.
 WEIGHTS = (0.2, 0.4, 0.3, 0.1)
 
 LOGGER = logging.getLogger(__name__)
 
 
+# Sec. 4.3 and Appendix B: local land-cover prior from categorical NLCD
+# scores, averaged in a fixed spatial window around each water pixel.
 def precompute_land_cover_probabilities(image, window_size=WINDOW_SIZE):
     """Compute local mean land-cover scores using a zero-padded box filter."""
     land_cover = image[0]
@@ -82,6 +86,8 @@ def compute_distance_ranges(distance_bands):
     return [(band.min(), band.max()) for band in distance_bands]
 
 
+# Appendix B, source-proximity term: smaller normalized distance to a
+# potential discharge source supports positive labels; invert for negatives.
 def distance_probability(distance_bands, ranges, row, col, label):
     """Average inverse normalized distance, complemented for class 0."""
     normalized = [
@@ -136,6 +142,8 @@ def decode_sample_label(value, year=DEFAULT_YEAR):
     return None
 
 
+# Appendix B, sample-distance prior: confidence decays with distance to
+# measured points, accounting for whether the neighboring label agrees.
 def sample_proximity_probability(row, col, label, samples):
     """Average exponential confidence over all observed samples in the patch.
 
@@ -152,6 +160,8 @@ def sample_proximity_probability(row, col, label, samples):
     return total / len(samples) if samples else 0.0
 
 
+# Appendix B, downstream-flow prior: follow ArcGIS D8 arrows from each
+# measured pixel; weaker increments reflect disagreement with its label.
 def assign_downstream_probabilities(flow_direction, noise, mask, row, col):
     """Trace a downstream D8 path and update its label-consistency scores.
 
@@ -183,6 +193,10 @@ def assign_downstream_probabilities(flow_direction, noise, mask, row, col):
     return noise
 
 
+# Paper Sec. 4.3, Eq. (3): combine four environmental confidence priors
+# to give expanded surface-water labels a reliability weight M_i.
+# Measured locations start at full confidence; the remaining weights are
+# heuristic proxies, not estimated probabilities of label correctness.
 def build_noise_mask(
     image, mask, hazard_mask, sample_patch, window_size=WINDOW_SIZE, *, year=DEFAULT_YEAR,
 ):
@@ -199,6 +213,8 @@ def build_noise_mask(
     flow_direction = image[FLOW_DIRECTION_BAND]
     samples = []
 
+    # The encoded raster retains sampling years and class labels; use the
+    # patch's year before propagating confidence along D8 water connections.
     # Discover observed samples and initialize the downstream confidence map.
     for row, col in np.argwhere(sample_patch != IGNORE_LABEL):
         label = decode_sample_label(sample_patch[row, col], year)
@@ -208,11 +224,15 @@ def build_noise_mask(
         assign_downstream_probabilities(flow_direction, noise, mask, row, col)
         noise[row, col] = 1.0
 
+    # The dense segmentation loss (Eq. (4)) ignores label 2; these values
+    # preserve the pre-existing raster-mask conventions during export.
     # Preserve the original handling of ignored pixels in the two masks.
     ignored = mask == IGNORE_LABEL
     noise[ignored & np.isin(hazard_mask, (0, 1))] = 0.0
     noise[ignored & (hazard_mask == IGNORE_LABEL)] = 1.0
 
+    # Eq. (3): combine per-pixel land cover, source distance, hydrologic
+    # connectivity, and sample distance using the selected prior weights.
     # Combine confidence components for non-observed, binary-labeled pixels.
     observed = {(row, col) for row, col, _ in samples}
     w_land, w_distance, w_flow, w_sample = WEIGHTS
@@ -256,6 +276,8 @@ def save_noise_mask(path, noise):
         destination.write(noise, 1)
 
 
+# Sec. 4.1 and Sec. 4.3: match each image patch with its labels, year,
+# and original measurement before writing the M_i raster for training.
 def create_noise_masks(
     image_dir, mask_dir, mask_haz_dir, output_dir, window_size=WINDOW_SIZE,
     patch_size=PATCH_SIZE, *, sample_raster, reference_raster, coordinate_files=None,

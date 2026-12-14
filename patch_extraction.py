@@ -10,6 +10,8 @@ import time
 
 logging.basicConfig(filename='patch_extraction_2008.log', level=logging.INFO, format='%(asctime)s - %(message)s', datefmt='%Y-%m-%d %H:%M:%S')
 
+# Paper Sec. 4.1: center a fixed-size raster window on each georeferenced
+# monitoring site, converting WGS84 sample coordinates to the raster CRS.
 def extract_patch_from_raster(raster_path, lat, lon, patch_size, transformer):
     with rasterio.open(raster_path) as src:
       
@@ -22,6 +24,9 @@ def extract_patch_from_raster(raster_path, lat, lon, patch_size, transformer):
         patch = src.read(window=window)
     return patch, row, col
 
+# Sec. 4.3, Ground Truth Masks: spread the site's binary PFAS label over
+# valid water pixels in the patch; label 2 marks unsupervised locations.
+# These expanded labels are used for training, not held-out evaluation.
 def create_custom_mask(main_patch, patch_size, label, nodata_value):
     if np.any(main_patch != nodata_value):
         mask = np.full((patch_size, patch_size), 2, dtype=np.int8)
@@ -35,6 +40,8 @@ def create_custom_mask(main_patch, patch_size, label, nodata_value):
         return None
         
 # Function to thicken the lines (dilate) in the mask
+# Sec. 4.3: dilate the labeled water mask to cover narrow rasterized reaches.
+# Keep the two classes separate during dilation before merging them.
 def thicken_mask(mask, kernel_size=(5, 5), iterations=2):
     kernel = np.ones(kernel_size, np.uint8)
     
@@ -79,6 +86,8 @@ raster_path = '2008_nlcd.tif'
 data = pd.read_excel('2008.xlsx')  
 patch_size = 256
 
+# Sec. 4.1: pair each sampled patch with facility-distance and flow bands
+# alongside land cover to form the environmental input stack.
 # Prepare additional band paths
 additional_band_paths = [f'distance_band_{k}.tif' for k in range(1, 22)]
 additional_band_paths += [f'distance_band_epa{k}.tif' for k in range(1, 22)]
@@ -99,6 +108,8 @@ masks = []
 
 logging.info("Starting patch extraction...")
 
+# Paper Sec. 4.1: extract one environmental stack and water-only label
+# mask per monitoring location, then write both as GeoTIFF patches.
 for idx, row in data.iterrows():
     lat, lon = row['latitude'], row['longitude']
     main_patch, patch_row, patch_col = extract_patch_from_raster(raster_path, lat, lon, patch_size, transformer)
@@ -114,6 +125,8 @@ for idx, row in data.iterrows():
     logging.info(f"Additional patches shape: {[patch.shape for patch in additional_patches]}")  
     
     stacked_patch = np.vstack([main_patch, *additional_patches])
+    # Sec. 4.3: use the water raster, not all land-cover pixels, when
+    # expanding the point label across the patch.
     mask = create_custom_mask(water_patch[0], patch_size, row['presence'], 65535)
     if mask is not None:
         
