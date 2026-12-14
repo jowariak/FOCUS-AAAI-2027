@@ -35,13 +35,13 @@ only "!= ignore" marks an actual sampling location.
 
 Example:
 
-    python focus_dfl.py train \
+    python main.py train \
         --data-root /path/to/data \
         --advisory-csv /path/to/fish_advisory_observations.csv \
         --pretrained /path/to/masked_autoencoder.pth \
         --output-dir ./runs --run-name focus_dfl_hydrologic
 
-    python focus_dfl.py eval \
+    python main.py eval \
         --data-root /path/to/data \
         --advisory-csv /path/to/fish_advisory_observations.csv \
         --checkpoint ./runs/focus_dfl_hydrologic.pth \
@@ -51,6 +51,7 @@ Example:
 from __future__ import annotations
 
 import argparse
+import json
 import glob
 import logging
 import os
@@ -1944,6 +1945,29 @@ DATA_STD = [
 
 BANDS = list(range(1, 30))  # rasterio band indices are 1-based
 
+
+def load_raster_normalization(path: Optional[Path] = None):
+    """Read per-year band selection and train-split normalization values.
+
+    The built-in 29-band values are for 2008. Always supply a year-specific
+    file for the 33-band (2019) and 41-band (2022) datasets.
+    """
+    if path is None:
+        return list(BANDS), list(DATA_MEAN), list(DATA_STD)
+
+    with Path(path).open("r", encoding="utf-8") as handle:
+        config = json.load(handle)
+    bands = [int(v) for v in config["bands"]]
+    means = [float(v) for v in config["mean"]]
+    stds = [float(v) for v in config["std"]]
+    if not bands or len(bands) != len(means) or len(bands) != len(stds):
+        raise ValueError("Normalization JSON must have equally sized nonempty bands, mean, std lists.")
+    if len(set(bands)) != len(bands) or min(bands) < 1:
+        raise ValueError("Raster bands must be unique, 1-based indices.")
+    if not np.all(np.isfinite(means)) or not np.all(np.isfinite(stds)) or any(v <= 0 for v in stds):
+        raise ValueError("Normalization means/stds must be finite, and stds positive.")
+    return bands, means, stds
+
 # Segmentation class weights: [negative, positive].
 SEGMENTATION_CLASS_WEIGHTS = [1.5862069, 0.4137931]
 
@@ -1963,6 +1987,11 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         type=Path,
         default=Path(os.environ.get("PFAS_DATA_ROOT", "./data")),
         help="Root containing the train/test split directories.",
+    )
+    paths.add_argument(
+        "--normalization-json", type=Path, default=None,
+        help="Year-specific JSON containing 1-based bands, mean, and std arrays. "
+             "Without this, built-in 2008/29-band statistics are used.",
     )
     paths.add_argument("--train-subdir", default="train")
     paths.add_argument("--test-subdir", default="test")
@@ -1994,7 +2023,10 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     model_group = parser.add_argument_group("model")
     model_group.add_argument("--img-size", type=int, default=256)
     model_group.add_argument("--patch-size", type=int, default=16)
-    model_group.add_argument("--in-chans", type=int, default=len(BANDS))
+    model_group.add_argument(
+        "--in-chans", type=int, default=None,
+        help="Optional channel count check; otherwise inferred from bands.",
+    )
     model_group.add_argument("--num-classes", type=int, default=1)
     model_group.add_argument(
         "--advisory-context-mode",
@@ -2048,6 +2080,10 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     eval_group = parser.add_argument_group("evaluation")
     eval_group.add_argument("--segmentation-threshold", type=float, default=0.75)
     eval_group.add_argument(
+        "--export-predictions-csv", type=Path, default=None,
+        help="Write per-fish observed and predicted concentrations and consumption decisions to CSV.",
+    )
+    eval_group.add_argument(
         "--nondetect-value",
         type=float,
         default=None,
@@ -2077,9 +2113,9 @@ def build_dataset(
         image_dir=split_root / args.image_subdir,
         label_dir=split_root / args.label_subdir,
         sparse_label_dir=split_root / args.sparse_label_subdir,
-        bands=BANDS,
-        data_mean=DATA_MEAN,
-        data_std=DATA_STD,
+        bands=args.bands,
+        data_mean=args.data_mean,
+        data_std=args.data_std,
         advisory_csv=advisory_csv,
         species_to_id=species_to_id,
         context_mode=args.advisory_context_mode,
@@ -2107,6 +2143,14 @@ def build_model(
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
     args = parse_args(argv)
+    args.bands, args.data_mean, args.data_std = load_raster_normalization(
+        args.normalization_json
+    )
+    if args.in_chans is not None and args.in_chans != len(args.bands):
+        raise ValueError(
+            f"--in-chans={args.in_chans} but selected {len(args.bands)} bands."
+        )
+    args.in_chans = len(args.bands)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     configure_logging(args.output_dir / f"{args.run_name}.log")
@@ -2115,6 +2159,8 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.info("Device: %s", device)
     logger.info("Advisory context mode: %s", args.advisory_context_mode)
+    logger.info("Raster channels: %d; normalization: %s", args.in_chans,
+                args.normalization_json or "built-in 2008/29-band defaults")
 
     dfl_config = ContinuousDFLConfig(
         rfd_mg_per_kg_day=args.rfd,
@@ -2127,6 +2173,12 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         lambda_concentration=args.lambda_concentration,
         lambda_decision=args.lambda_decision,
     ).validate()
+
+    if (args.mode == "train" and dfl_config.lambda_concentration == 0
+            and dfl_config.lambda_decision == 0):
+        logger.warning("No advisory supervision: concentration and decision loss weights are zero. "
+                       "For concentration-only use --lambda-concentration 0.20 --lambda-decision 0; "
+                       "for FOCUS use --lambda-concentration 0 --lambda-decision 0.20.")
 
     # Vocabulary comes from training data only; unseen species map to ID 0.
     species_to_id = make_species_vocabulary(args.advisory_csv)
@@ -2213,11 +2265,9 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     for name, value in decision_metrics.items():
         logger.info("  %s: %s", name, value)
 
-    # Paper comparison: rerun with --lambda-decision 0.0 for the
-    # concentration-only multitask baseline, holding seed, split,
-    # architecture, and --lambda-concentration fixed. Compare on
-    # concentration accuracy, the relative-tolerance unsafe rate, mean
-    # unsafe excess, and mean asymmetric decision cost.
+    # For a fair concentration-only baseline: --lambda-concentration 0.20 --lambda-decision 0.0.
+    # FOCUS decision-only head: --lambda-concentration 0.0 --lambda-decision 0.20.
+    # Hold architecture, training split, seed, and raster normalization fixed.
 
 
 if __name__ == "__main__":
