@@ -120,7 +120,7 @@ for idx, row in data.iterrows():
         dilated_mask = thicken_mask(mask)
         
     
-        save_as_tiff(dilated_mask, f"masks_2022/train_sep_patch_{idx}_mask.tif", crs, transform)
+        save_as_tiff(dilated_mask, f"masks_2008/train_sep_patch_{idx}_mask.tif", crs, transform)
         
         
         masks.append(dilated_mask)
@@ -129,7 +129,7 @@ for idx, row in data.iterrows():
         
         
         # Save the patch with the additional mask band
-        save_as_tiff(stacked_patch, f"images_2022/train_sep_2013_patch_{idx}_merged.tif", crs, transform)
+        save_as_tiff(stacked_patch, f"images_2008/train_sep_patch_{idx}_merged.tif", crs, transform)
         
         
     else:
