@@ -30,7 +30,7 @@ This repository accompanies the **AAAI 2027 AI for Social Impact** paper. Predic
 | `noise_masks.py` | Environmental confidence-prior mask generation |
 | `patch_extraction.py` | Raster patch extraction and labels |
 | `configs/normalization_2022.json` | **41-band 2022** raster normalization from the accompanying experiment script |
-| `docs/index.html` | Static, GitHub Pages-compatible paper website |
+
 
 The original research scripts used lab-specific directories; the public `main.py` exposes those inputs as CLI arguments. The supplied 2022 normalization file preserves the values in the shared 2022 experiment script. It is **not** appropriate for other years.
 

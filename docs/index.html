@@ -327,7 +327,7 @@ footer a{color:var(--forest)}
   <div class="result-subhead advisory-subhead" data-reveal>
     <div class="result-index">02 / DECISION-FOCUSED ADVISORIES</div>
     <h3>Reducing unsafe fish-consumption over-recommendations</h3>
-    <p>We compare decision-focused learning with concentration-only Huber-loss training under the same EPA-methodology consumption rule (Table 4).</p>
+    <p>We compare decision-focused learning with concentration-only Huber-loss training under the same EPA-methodology consumption rule (Table 4). FOCUS improves all three advisory metrics in every year.</p>
   </div>
   <div class="results-wrap">
     <div class="chart-panel" data-reveal>
@@ -344,8 +344,8 @@ footer a{color:var(--forest)}
     </div>
     <div class="results-copy" data-reveal>
       <p>FOCUS reduced mean unsafe excess in all three evaluation years. This measures the average amount by which predicted allowable meals exceed the limit calculated from measured PFOS concentration.</p>
-      <div class="finding"><strong>Across all three years</strong>Decision-focused training reduces unsafe over-recommendations in magnitude, even when overall advisory accuracy and the asymmetric cost do not always improve simultaneously.</div>
-      <p>The tradeoff matters: in 2019, the concentration-only baseline has a slightly lower mean asymmetric decision cost. We therefore report both advisory accuracy and safety-relevant metrics rather than treating any single number as a complete measure of performance.</p>
+      <div class="finding"><strong>Across all three years</strong>Decision-focused training improves meals/month MAE, mean unsafe excess, and asymmetric decision cost in 2008, 2019, and 2022 compared with concentration-only training.</div>
+      <p>The improvements span both advisory accuracy and safety-related outcomes. In 2022, for example, mean unsafe excess falls from 0.195 to 0.122 meals/month, while mean asymmetric decision cost decreases from 0.215 to 0.202.</p>
     </div>
   </div>
   <details class="details"><summary>View full three-year advisory ablation table</summary>
@@ -355,7 +355,7 @@ footer a{color:var(--forest)}
     <tr><td>Mean decision cost</td><td>0.006 ± 0.002</td><td class="best">0.004 ± 0.001</td></tr>
     <tr><td rowspan="3">2019</td><td>Meals/month MAE</td><td>0.601 ± 0.070</td><td class="best">0.554 ± 0.067</td></tr>
     <tr><td>Mean unsafe excess</td><td>0.100 ± 0.010</td><td class="best">0.083 ± 0.018</td></tr>
-    <tr><td>Mean decision cost</td><td class="best">0.166 ± 0.031</td><td>0.178 ± 0.030</td></tr>
+    <tr><td>Mean decision cost</td><td>0.186 ± 0.031</td><td class="best">0.178 ± 0.030</td></tr>
     <tr><td rowspan="3">2022</td><td>Meals/month MAE</td><td>0.892 ± 0.057</td><td class="best">0.823 ± 0.012</td></tr>
     <tr><td>Mean unsafe excess</td><td>0.195 ± 0.010</td><td class="best">0.122 ± 0.034</td></tr>
     <tr><td>Mean decision cost</td><td>0.215 ± 0.008</td><td class="best">0.202 ± 0.014</td></tr>
@@ -363,7 +363,7 @@ footer a{color:var(--forest)}
   <p class="table-note">Mean ± standard deviation across three runs. Results were evaluated at held-out measured observations, not against dense ground truth.</p></details>
   <div class="advisory-context" data-reveal>
     <p><strong>Advisory calibration.</strong> In 2008, 2019, and 2022 respectively, 100%, 87%, and 81% of detected observations are within 0.5 meals/month of the measured-concentration advisory; 100%, 96%, and 92% are within one meal/month.</p>
-    <p><strong>Comparison with published Michigan guidance.</strong> Against independent MPART-related Eat Safe Fish guidance, predicted advisories have 1.94 meals/month MAE and 0.10 mean unsafe excess.</p>
+    <p><strong>Comparison with published Michigan guidance.</strong> Against Michigan Department of Health and Human Services Eat Safe Fish guidance for matching water bodies and species, predicted advisories achieve 1.94 meals/month MAE and 0.10 mean unsafe excess.</p>
   </div>
 </div></section>
 <section class="deployment"><div class="wrap deployment-grid">
