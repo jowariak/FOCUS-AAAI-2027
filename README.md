@@ -100,10 +100,23 @@ python main.py eval \
 The exported CSV contains paired **true and predicted PFOS concentrations**, **true and predicted allowable meals/month**, signed meal error and unsafe excess for each valid fish observation, with patch name, species ID and sampled pixel coordinates. If you use a year-specific nondetect substitution, supply `--nondetect-value ...` to exclude it from both the reported metrics and exported rows. Leave it unset when no such filtering is intended.
 
 
-## Data availability
+## Code and data availability
 
-The publicly linked folder provides the Michigan high-resolution raster corpus and processed train/test resources described by the project. The continental-US raster archive is much larger (~30 TB) and is **not** included in GitHub. Access and release status may change; consult the [data folder](https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing) for currently available files.
+The FOCUS implementation is publicly available in this [GitHub repository](https://github.com/jowariak/FOCUS-AAAI-2027). The Michigan high-resolution environmental raster dataset and processed train/test data are available in the [data folder](https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing). Continental U.S.-scale raster data will be made available soon.
 
 ## Citation
 
-Please cite the AAAI 2027 paper *FOCUS on Contamination: Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS* by Khan et al. See the [extended manuscript](https://arxiv.org/abs/2502.14894) 
+If you use FOCUS in your research, please cite:
+
+Khan, J., Friedman, A., Evans, S., Klein, R., Wang, R., Manz, K. E., Beins, K., Andrews, D. Q., and Bondi-Kelly, E. (2027). **FOCUS on Contamination: Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS.** *Proceedings of the AAAI Conference on Artificial Intelligence (AAAI 2027), AI for Social Impact Track.*
+
+```bibtex
+@inproceedings{khan2027focus,
+  title     = {{FOCUS on Contamination: Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS}},
+  author    = {Khan, Jowaria and Friedman, Alexa and Evans, Sydney and Klein, Rachel and Wang, Runzi and Manz, Katherine E. and Beins, Kaley and Andrews, David Q. and Bondi-Kelly, Elizabeth},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027},
+  note      = {AI for Social Impact Track}
+}
+```
+
