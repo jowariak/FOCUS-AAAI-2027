@@ -479,7 +479,7 @@ def validate_epoch(model, dataloader, device, mask_ratio=0.75):
 
 
 # read model config
-model_cfg_path = "prithvi_nsra_all.yaml"   #for xin: need file needs editing based on your problem
+model_cfg_path = "file.yaml"   
 with open(model_cfg_path) as f:
     model_config = yaml.safe_load(f)
 
@@ -494,11 +494,8 @@ optimizer = optim.AdamW(model.parameters(), lr=5e-4, betas=(0.9, 0.999))
 
 
 # Data paths
-train_directories = ['train_latest_water_elev_2022_new_new_filtered/train_latest_new_new/images_flowdir_arc/', 
-'train_latest_water_elev_2019_new_filtered/train_latest_new/images_flowdir_arc/', 
-'train_latest_water_elev_2008_new_filtered/train_latest_new/images_flowdir_arc/',
-'train_latest_water_elev_2013_new_filtered/train_latest_new/images_flowdir_arc/']  # List of paths to train directories: diff for xin
-val_directories = ['train_latest_water_elev_2013_new_filtered/train_latest_new/images_flowdir_arc/']    # List of paths to validation directories diff for xin
+train_directories = ['path/to/train_dirs']  # List of paths to train directories: diff for xin
+val_directories = ['path/to/val_dirs']    # List of paths to validation directories diff for xin
 
 # Create datasets and dataloaders
 train_dataset = MultibandTiffDataset(
