@@ -1,128 +1,287 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f9faf8">
-  <title>FOCUS on Contamination · AAAI 2027</title>
-  <meta name="description" content="FOCUS on Contamination: geospatial foundation models and hydrology-informed decision-focused learning for PFAS. AAAI 2027 AI for Social Impact.">
-  <link rel="canonical" href="https://jowariak.github.io/FOCUS-AAAI-2027/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="FOCUS on Contamination — AAAI 2027">
-  <meta property="og:description" content="Geospatial foundation models and hydrology-informed decision-focused learning for PFAS risk mapping.">
-  <meta property="og:url" content="https://jowariak.github.io/FOCUS-AAAI-2027/">
-  <style>
-    :root{--ink:#202b2b;--muted:#5c6968;--line:#dbe2dd;--forest:#265a52;--light:#f9faf8;--wash:#eff4f0}
-    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}body{margin:0;background:var(--light);color:var(--ink);font:15.5px/1.72 "Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-    a{color:var(--forest)}a:hover{text-decoration-thickness:2px}a:focus-visible{outline:2px solid var(--forest);outline-offset:4px}
-    .wrap{width:min(100% - 48px,1000px);margin:auto}.skip{position:absolute;top:-60px;left:0;background:#fff;padding:10px}.skip:focus{top:0}
-    .top{background:#fff;border-bottom:1px solid var(--line)}.topnav{display:flex;align-items:center;justify-content:space-between;min-height:63px;gap:20px}
-    .mark{text-decoration:none;color:#1e3e37;font-weight:760;letter-spacing:-.05em;font-size:21px}.mark span{color:#7c9c84}.navlinks{display:flex;gap:26px;align-items:center}.navlinks a{color:#43514e;text-decoration:none;font-size:13px}.navlinks a:hover{text-decoration:underline}
-    .hero{background:var(--wash);border-bottom:1px solid var(--line);padding:74px 0 66px}.venue{color:var(--forest);font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;margin:0 0 20px}
-    h1{font:normal 52px/1.14 Georgia,"Times New Roman",serif;letter-spacing:-.038em;max-width:920px;margin:0 0 23px}
-    .subtitle{max-width:830px;font-size:20px;line-height:1.5;color:#455652;margin:0 0 21px}
-    .authors{font-size:15px;line-height:1.9;max-width:900px;margin:0;color:#303d39}.authors a{text-decoration:none;border-bottom:1px solid #b7c9c0}
-    .affiliations{font-size:13px;color:#697874;margin:8px 0 25px}
-    .links{display:flex;flex-wrap:wrap;gap:9px}.links a{font-weight:650;border:1px solid #b5cbc0;padding:9px 15px;border-radius:5px;text-decoration:none;background:#fff;font-size:13px;color:#225b4c}
-    .links a:hover{background:#e5eee8}.links a:first-child{color:#fff;background:#285e50;border-color:#285e50}.links a:first-child:hover{background:#1b4a3d}
-    .notice{font-size:12px;color:#64746e;margin:15px 0 0}
-    section{padding:62px 0;border-bottom:1px solid var(--line)}section:last-of-type{border-bottom:none}
-    .section-title{font:normal 29px/1.25 Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin:0 0 19px}
-    .section-kicker{color:#56776a;font-weight:750;text-transform:uppercase;letter-spacing:.11em;font-size:11px;margin:0 0 8px}
-    p{margin:0 0 16px}.intro{font-size:16px;max-width:880px;color:#394844}
-    .features{border-top:1px solid var(--line);margin-top:24px}.feature{display:grid;grid-template-columns:45px 220px 1fr;gap:22px;padding:23px 2px;border-bottom:1px solid var(--line);align-items:start}
-    .feature-num{font-family:Georgia,serif;font-size:20px;color:#679485}.feature h3{font-size:16px;margin:3px 0 5px;font-weight:680;line-height:1.45}.feature p{color:#53615e;margin:2px 0;line-height:1.65}
-    .scheme{border:1px solid var(--line);background:#fff;padding:24px 27px;margin:25px 0 0;border-radius:3px}.scheme-label{font-size:12px;color:#576660;margin-bottom:17px;font-weight:650}
-    .pipeline{display:grid;grid-template-columns:1fr 30px 1fr 30px 1.3fr;align-items:center;gap:8px}.pipe{border:1px solid #c8d8d0;background:#f3f7f3;padding:14px 13px;min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:2px}.pipe strong{font-size:13px;font-weight:700}.pipe small{color:#64746e;font-size:11px}.arrow{text-align:center;color:#71847c;font-size:21px}.branches{display:grid;grid-template-rows:1fr 1fr;gap:9px}.branches .pipe{min-height:53px}
-    .results{background:#fff}.tablewrap{overflow:auto;border-top:1px solid #b5c6bc;border-bottom:1px solid #b5c6bc}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;min-width:640px}
-    caption{text-align:left;font-size:12px;color:#617069;margin:0 0 12px;caption-side:bottom;padding-top:12px}
-    th{font-size:12px;color:#56685f;background:#f1f5f1;text-transform:none;letter-spacing:.02em;font-weight:700}
-    th,td{padding:13px 15px;border-bottom:1px solid #e0e8e1}tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#fafcf9}.focus{font-weight:720;color:#295c4b}
-    .note{font-size:13px;color:#5f6d67;margin:14px 0 0;max-width:920px}
-    .twocol{display:grid;grid-template-columns:1fr 1fr;gap:40px}.twocol h3{font-size:17px;margin:0 0 8px}.twocol p{color:#53625d}.resource-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.resource{padding:19px 18px;background:#fff;border:1px solid #d5e0d8;display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;color:#254d41;font-weight:700}.resource:hover{background:#f0f6f0}
-    .small{font-size:13px;color:#62716b}.footer{border-top:1px solid var(--line);padding:30px 0;color:#697870;font-size:12px;display:flex;justify-content:space-between;gap:20px}.footer a{color:#4d6c60}
-    @media(max-width:750px){.hero{padding:50px 0}h1{font-size:38px}.subtitle{font-size:17px}.feature{grid-template-columns:30px 1fr;gap:8px 15px}.feature p{grid-column:2}.pipeline{grid-template-columns:1fr;gap:7px}.arrow{transform:rotate(90deg)}.twocol,.resource-links{grid-template-columns:1fr}.navlinks{gap:12px}.navlinks a{font-size:12px}}
-    @media(max-width:520px){.wrap{width:min(100% - 32px,1000px)}h1{font-size:32px}.topnav{min-height:58px}.navlinks a:nth-child(1),.navlinks a:nth-child(2){display:none}section{padding:44px 0}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f2">
+<title>FOCUS on Contamination | AAAI 2027</title>
+<meta name="description" content="FOCUS: Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS. AAAI 2027 AI for Social Impact.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FOCUS on Contamination — AAAI 2027">
+<meta property="og:description" content="Geospatial foundation models and hydrology-informed decision-focused learning for PFAS risk mapping and fish-consumption decisions.">
+<meta property="og:url" content="https://jowariak.github.io/FOCUS-AAAI-2027/">
+<link rel="canonical" href="https://jowariak.github.io/FOCUS-AAAI-2027/">
+<style>
+:root{--paper:#f7f7f2;--white:#fffefa;--ink:#182a29;--text:#334441;--muted:#61716c;--forest:#1e625a;--dark:#173b3b;--river:#267d90;--sea:#deeeec;--sage:#e8f0e7;--coral:#c86e53;--line:#d6e1da;--shadow:0 16px 48px #143a3520}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.68 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--forest)}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #ce8155;outline-offset:4px}
+.wrap{max-width:1120px;width:calc(100% - 56px);margin:0 auto}
+.skip{position:absolute;top:-100px;left:0;background:white;padding:10px}
+.skip:focus{top:0}
+header{background:#fffc;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
+nav{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.wordmark{font-weight:850;letter-spacing:-.065em;font-size:24px;text-decoration:none;color:var(--dark)}
+.wordmark .point{color:var(--coral)}
+.navlinks{display:flex;align-items:center;gap:26px}
+.navlinks a{font-size:13px;font-weight:650;text-decoration:none;color:#475a55}
+.navlinks a:hover{color:var(--forest)}
+.navlinks .code{border:1px solid #aac7be;padding:9px 13px;border-radius:5px;color:var(--forest)}
+.eyebrow{font-size:12px;color:var(--forest);text-transform:uppercase;letter-spacing:.13em;font-weight:790}
+.hero{background:linear-gradient(113deg,#eef3ec 0%,#f8f8f2 48%,#e9f1ef 100%);border-bottom:1px solid var(--line);padding:72px 0 65px}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:48px;align-items:center}
+h1{font:400 clamp(46px,5.1vw,75px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.052em;margin:20px 0 23px}
+h1 span{color:var(--forest)}
+.subtitle{font-size:19px;line-height:1.45;max-width:580px;margin:0 0 22px;font-weight:550;letter-spacing:-.018em}
+.abstract-short{max-width:580px;font-size:15.5px;color:#50615c;margin:0 0 25px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.btn{display:inline-block;text-decoration:none;color:var(--forest);border:1px solid #a8c4b8;background:var(--white);padding:10px 17px;font-size:13px;font-weight:720;border-radius:6px}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:#fff}
+.btn:hover{background:#e9f2ec}
+.btn.primary:hover{background:#174d45}
+.authors{font-size:13px;color:#556761;line-height:1.7;margin-bottom:4px}
+.institutions{font-size:12px;color:#76847d;margin:0}
+.figure-card{background:#fbfdf8;padding:14px;border:1px solid #bfcfc5;border-radius:11px;box-shadow:var(--shadow);transform:rotate(0.5deg);position:relative}
+.figure-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 11px 12px;color:#455e56;font-size:12px;font-weight:700}
+.fig-tag{background:#e7eee8;color:#466359;font-size:11px;padding:4px 7px;border-radius:3px}
+.figure-svg{width:100%;display:block;background:#eff3e9;border-radius:5px;border:1px solid #dbe6db}
+.fig-caption{font-size:11px;color:#63756b;padding:11px 9px 5px;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.legend-dot{width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:4px;border:1px solid #fff}
+.legend-dot.source{background:var(--coral)}
+.legend-dot.sample{background:#fff;border:2px solid var(--forest)}
+.legend-line{display:inline-block;width:22px;border-top:3px solid var(--river);vertical-align:middle;margin-right:5px}
+.meta-strip{border-bottom:1px solid var(--line);background:#fffdf7}
+.meta{display:grid;grid-template-columns:repeat(3,1fr)}
+.meta-item{padding:23px 25px;border-right:1px solid var(--line)}
+.meta-item:first-child{padding-left:0}.meta-item:last-child{border-right:none}
+.meta-item strong{font-size:19px;display:block;letter-spacing:-.035em;color:#22544c}
+.meta-item span{display:block;font-size:12px;color:#687872}
+section{padding:86px 0}
+section+section{border-top:1px solid var(--line)}
+.section-head{margin-bottom:35px}
+h2{font:400 clamp(32px,3.5vw,48px)/1.16 Georgia,"Times New Roman",serif;letter-spacing:-.035em;margin:9px 0 16px;max-width:780px}
+.section-lede{font-size:16.5px;color:#53625e;max-width:810px;margin:0}
+.problem-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:64px;align-items:start}
+.problem-grid p{color:var(--text);margin:0 0 19px}
+.insight{background:#e5eeeb;border-left:4px solid var(--forest);padding:25px 27px;max-width:380px}
+.insight strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:var(--forest);margin-bottom:14px}
+.insight p{font:400 22px/1.42 Georgia,"Times New Roman",serif;color:#26443d;margin:0}
+.method{background:#f0f4ee}
+.methodgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-top:35px}
+.methodcard{border:1px solid #cdded1;background:#fffefa;padding:29px 26px 27px;min-height:290px;position:relative}
+.methodcard:before{content:"";height:4px;background:var(--forest);position:absolute;top:0;left:0;right:0}
+.methodcard:nth-child(2):before{background:#7b9c74}
+.methodcard:nth-child(3):before{background:var(--river)}
+.method-num{color:#749083;font-size:12px;font-weight:800;letter-spacing:.14em}
+.methodcard h3{font:400 23px/1.17 Georgia,"Times New Roman",serif;letter-spacing:-.02em;margin:31px 0 14px}
+.methodcard p{color:#5a6862;font-size:14px;margin:0}
+.methodcard .small{margin-top:18px;font-size:12px;font-weight:680;color:var(--forest)}
+.model-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:11px;border:1px solid #cdded2;background:#e3ede6;padding:17px 21px;margin-top:20px}
+.flow-unit{font-size:12px;font-weight:720;color:#255b4e}
+.flow-unit.out{color:#284f69}
+.flow-arrow{color:#78978b;font-size:22px}
+.results-wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:52px;align-items:start}
+.chart-panel{border:1px solid #d5e2d8;background:#fff;padding:26px 28px}
+.chart-panel h3{font-size:15px;margin:0 0 4px;font-weight:730}
+.chart-panel .chart-sub{font-size:12px;color:#65776e;margin:0 0 25px}
+.chart-legend{display:flex;gap:17px;font-size:12px;color:#536760;margin-bottom:24px}
+.swatch{display:inline-block;width:12px;height:12px;vertical-align:middle;margin-right:6px}
+.swatch.base{background:#99b5b1}.swatch.focus{background:var(--forest)}
+.chart-year{display:flex;justify-content:space-between;gap:14px;margin:18px 0 7px;font-size:13px;font-weight:700}
+.chart-values{color:#65766d;font-size:12px;font-weight:450}
+.bar{height:12px;border-radius:2px;background:#eff3ed;overflow:hidden;position:relative;margin:5px 0}
+.bar span{display:block;height:100%}
+.bar .base{background:#9ab8b3}.bar .focus{background:var(--forest)}
+.chart-foot{font-size:11px;color:#718077;margin-top:21px;line-height:1.6}
+.results-copy p{color:#50615a}
+.results-copy .finding{margin:22px 0;background:#edf2eb;padding:22px;border-left:3px solid var(--forest);font-size:14px;color:#30473e}
+.results-copy .finding strong{font-size:16px;display:block;margin-bottom:5px;color:#20584e}
+.details{margin-top:31px}
+.details summary{font-size:13px;font-weight:720;color:var(--forest);cursor:pointer}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:670px;background:white;font-size:13px}
+th,td{padding:12px 15px;border-bottom:1px solid #e0e7e2;text-align:left}
+th{background:#f0f4ee;color:#3f5c4d}
+tr:last-child td{border-bottom:0}
+td.best{font-weight:790;color:var(--forest)}
+.table-note{font-size:12px;color:#617269;margin:13px 0 0}
+.deployment{background:#193e3c;color:#e9f1eb}
+.deployment .eyebrow{color:#b1d9c5}
+.deployment h2{color:white}
+.deployment p{color:#c1d9d0}
+.deployment-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:65px;align-items:center}
+.dashboard-preview{border:1px solid #6a958a;background:#f6f9f4;padding:0;max-width:410px;color:#294a41}
+.dashboard-top{background:#dce9e4;padding:11px 14px;font-size:11px;font-weight:750;display:flex;justify-content:space-between}
+.dashboard-inner{height:188px;position:relative;background:linear-gradient(134deg,#e9f0e5,#dce8d6);overflow:hidden}
+.dashboard-inner svg{width:100%;height:100%;display:block}
+.dashboard-bottom{padding:12px 14px;font-size:11px;display:flex;justify-content:space-between}
+.dashboard-bottom span:last-child{color:#245f58}
+.deployment .btn{margin-top:19px}
+.resources-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.resource{border:1px solid #ccdacf;background:white;padding:25px 23px;text-decoration:none;min-height:170px;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
+.resource:hover{border-color:#8fb6a5;background:#f8faf6}
+.resource strong{font-size:16px}
+.resource span{font-size:13px;color:#62746b}
+.resource i{font-style:normal;color:var(--forest);margin-top:auto;font-weight:730;font-size:12px}
+.caution{background:#eff4ee;padding:23px 26px;border-left:3px solid #92b59e;color:#53665d;font-size:13px;margin-top:26px}
+footer{border-top:1px solid var(--line);padding:29px 0 38px;color:#68776f;font-size:12px}
+.footer-inner{display:flex;justify-content:space-between;gap:16px}
+footer a{color:var(--forest)}
+@media(max-width:920px){.hero-grid{grid-template-columns:1fr;gap:35px}.figure-card{max-width:650px}.problem-grid,.results-wrap,.deployment-grid{grid-template-columns:1fr;gap:30px}.insight{max-width:none}.resources-grid{grid-template-columns:1fr 1fr}.methodgrid{gap:9px}.methodcard{padding:25px 18px}}
+@media(max-width:620px){.wrap{width:calc(100% - 36px)}.hero{padding:49px 0 46px}section{padding:61px 0}.navlinks{gap:12px}.navlinks a:not(.code){display:none}.hero-grid{gap:23px}.meta{grid-template-columns:1fr 1fr}.meta-item{padding:17px}.meta-item:first-child{padding-left:17px}.meta-item:last-child{grid-column:1/-1;border-top:1px solid var(--line);padding-left:17px}.meta-item:nth-child(2){border-right:0}.methodgrid,.resources-grid{grid-template-columns:1fr}.methodcard{min-height:0}.methodcard h3{margin-top:18px}.model-flow{justify-content:flex-start}.flow-unit{font-size:11px}.subtitle{font-size:17px}.footer-inner{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><nav class="wrap topnav" aria-label="Main navigation">
-  <a class="mark" href="#top">FOCUS<span>.</span></a>
-  <div class="navlinks"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#resources">Code &amp; data</a></div>
+<header><nav class="wrap" aria-label="Main navigation">
+  <a class="wordmark" href="#top">FOCUS<span class="point">.</span></a>
+  <div class="navlinks"><a href="#overview">Overview</a><a href="#approach">Method</a><a href="#results">Results</a><a href="#resources">Resources</a><a class="code" href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
 </nav></header>
 <main id="main">
-  <div id="top" class="hero"><div class="wrap">
-    <p class="venue">AAAI 2027 · AI for Social Impact</p>
-    <h1>FOCUS on Contamination</h1>
+<section id="top" class="hero"><div class="wrap hero-grid">
+  <div>
+    <div class="eyebrow">AAAI 2027 <span aria-hidden="true">/</span> AI for Social Impact</div>
+    <h1>FOCUS on <span>Contamination.</span></h1>
     <p class="subtitle">Geospatial Foundation Models and Hydrology-Informed Decision-Focused Learning for PFAS</p>
-    <p class="authors">Jowaria Khan · Alexa Friedman · Sydney Evans · Rachel Klein · Runzi Wang · Katherine E. Manz · Kaley Beins · David Q. Andrews · Elizabeth Bondi-Kelly</p>
-    <p class="affiliations">University of Michigan &nbsp;·&nbsp; Environmental Working Group &nbsp;·&nbsp; University of California, Davis</p>
+    <p class="abstract-short">An environmental AI framework that combines sparse PFAS measurements, hydrology, and spatial context to improve contamination mapping and downstream fish-consumption decisions.</p>
     <div class="links">
-      <a href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer">Code ↗</a>
-      <a href="https://pfasdashboard.netlify.app/" target="_blank" rel="noopener noreferrer">Interactive map ↗</a>
-      <a href="https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing" target="_blank" rel="noopener noreferrer">Data ↗</a>
-      <a href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer">Earlier preprint ↗</a>
+      <a class="btn primary" href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer">View code ↗</a>
+      <a class="btn" href="https://pfasdashboard.netlify.app/" target="_blank" rel="noopener noreferrer">Explore the map ↗</a>
+      <a class="btn" href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer">Earlier preprint ↗</a>
     </div>
-    <p class="notice">The arXiv link is an earlier version of FOCUS and does not include the new decision-focused advisory component.</p>
-  </div></div>
-  <section id="overview"><div class="wrap">
-    <p class="section-kicker">Research overview</p>
-    <h2 class="section-title">Learning from sparse PFAS observations</h2>
-    <p class="intro">PFAS contamination is widespread, but laboratory measurements are expensive and unevenly distributed. FOCUS uses widely available environmental data—including land cover, industrial-source proximity, and hydrological flow—to estimate contamination risk between monitored locations.</p>
-    <p class="intro">The framework also connects predictions to a downstream decision: how much locally caught fish can be consumed under an EPA-methodology PFOS exposure rule. A shared encoder is jointly trained for spatial risk mapping and fish-consumption advisory quality.</p>
-  </div></section>
-  <section id="method"><div class="wrap">
-    <p class="section-kicker">Method</p>
-    <h2 class="section-title">The FOCUS framework</h2>
-    <div class="scheme" role="group" aria-label="Simplified FOCUS architecture">
-      <div class="scheme-label">Model at a glance · simplified from the paper</div>
-      <div class="pipeline">
-        <div class="pipe"><strong>Environmental raster inputs</strong><small>Land cover · sources · D8 flow</small></div><span class="arrow" aria-hidden="true">→</span>
-        <div class="pipe"><strong>PFAS foundation encoder</strong><small>Task-specific masked pretraining</small></div><span class="arrow" aria-hidden="true">→</span>
-        <div class="branches"><div class="pipe"><strong>Contamination risk map</strong><small>Noise-aware segmentation</small></div><div class="pipe"><strong>Fish-consumption estimate</strong><small>Hydrological attention + decision loss</small></div></div>
-      </div>
+    <p class="authors">Jowaria Khan · Alexa Friedman · Sydney Evans · Rachel Klein · Runzi Wang · Katherine E. Manz · Kaley Beins · David Q. Andrews · Elizabeth Bondi-Kelly</p>
+    <p class="institutions">University of Michigan · Environmental Working Group · UC Davis</p>
+  </div>
+  <div class="figure-card">
+    <div class="figure-top"><span>Environmental context for contamination mapping</span><span class="fig-tag">Conceptual illustration</span></div>
+    <svg class="figure-svg" role="img" aria-label="Schematic raster with a branching water network, environmental source locations and sparse monitoring points; not a measured PFAS risk map." viewBox="0 0 580 425" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="raster" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0V29" fill="none" stroke="#a3b5a5" stroke-width=".8" opacity=".48"/></pattern>
+        <marker id="flowtip" viewBox="0 0 10 10" markerWidth="6" markerHeight="6" refX="8" refY="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#27778b"/></marker>
+      </defs>
+      <rect width="580" height="425" fill="#edf3e9"/>
+      <path d="M0 0H232L180 102L52 153L0 190Z" fill="#dfe9d4"/>
+      <path d="M580 0H355L326 104L435 184L580 180Z" fill="#e1ebd9"/>
+      <path d="M0 296L137 253L247 335L220 425H0Z" fill="#d5e7db"/>
+      <path d="M354 425L404 322L520 283L580 318V425Z" fill="#d7e9df"/>
+      <path d="M410 0L330 65L325 136L273 197L306 260L349 328L405 425" fill="none" stroke="#b8d6d9" stroke-width="35" stroke-linecap="round"/>
+      <path d="M410 0L330 65L325 136L273 197L306 260L349 328L405 425" fill="none" stroke="#74b1bc" stroke-width="13" stroke-linecap="round"/>
+      <path d="M0 165L87 171L150 205L273 197M580 136L463 140L382 176L273 197M45 385L157 328L239 270L306 260M580 299L488 322L406 318L349 328" fill="none" stroke="#89c5c6" stroke-width="11" stroke-linecap="round"/>
+      <path d="M0 165L87 171L150 205L273 197M580 136L463 140L382 176L273 197M45 385L157 328L239 270L306 260M580 299L488 322L406 318L349 328" fill="none" stroke="#428e9b" stroke-width="4" stroke-linecap="round"/>
+      <rect width="580" height="425" fill="url(#raster)"/>
+      <path d="M325 136L283 191" stroke="#27778b" stroke-width="2.4" marker-end="url(#flowtip)" fill="none"/>
+      <path d="M319 280L350 332" stroke="#27778b" stroke-width="2.4" marker-end="url(#flowtip)" fill="none"/>
+      <circle cx="205" cy="141" r="35" fill="#e9b69e" opacity=".48"/><circle cx="205" cy="141" r="18" fill="#e4a58a" opacity=".5"/>
+      <circle cx="205" cy="141" r="8" fill="#c76d51" stroke="#fff8ed" stroke-width="3"/>
+      <circle cx="360" cy="252" r="42" fill="#e7b79d" opacity=".3"/>
+      <circle cx="360" cy="252" r="7.5" fill="#c76d51" stroke="#fff8ed" stroke-width="2.5"/>
+      <circle cx="150" cy="205" r="9" fill="white" stroke="#255c53" stroke-width="3"/>
+      <circle cx="347" cy="327" r="9" fill="white" stroke="#255c53" stroke-width="3"/>
+      <circle cx="460" cy="141" r="9" fill="white" stroke="#255c53" stroke-width="3"/>
+      <path d="M205 132L171 94L83 94" fill="none" stroke="#ac745b" stroke-dasharray="4 4" stroke-width="1.6"/>
+      <rect x="31" y="69" width="132" height="43" fill="#fffdf7" stroke="#dfcabb" rx="3"/>
+      <text x="42" y="87" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#8e4f39">Potential source</text>
+      <text x="42" y="101" font-family="Arial,sans-serif" font-size="10.5" fill="#7b746a">Industrial proximity</text>
+      <path d="M350 338L420 375H506" fill="none" stroke="#496f65" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <rect x="419" y="361" width="144" height="43" fill="#fffdf7" stroke="#bbd1c4" rx="3"/>
+      <text x="429" y="379" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#32675d">Sample location</text>
+      <text x="429" y="393" font-family="Arial,sans-serif" font-size="10.5" fill="#647b6d">Sparse ground truth</text>
+      <rect x="414" y="14" width="146" height="32" rx="3" fill="#fffdf7" stroke="#cbdad0"/>
+      <text x="425" y="34" font-family="Arial,sans-serif" font-size="11" fill="#45675b">Hydrological network</text>
+      <text x="25" y="406" font-family="Arial,sans-serif" font-size="10.5" fill="#728779">Schematic representation · not measured PFAS data</text>
+    </svg>
+    <div class="fig-caption"><span><i class="legend-dot source"></i>Source proxy</span><span><i class="legend-dot sample"></i>Monitoring sample</span><span><i class="legend-line"></i>Water flow</span></div>
+  </div>
+</div></section>
+<div class="meta-strip"><div class="wrap meta">
+  <div class="meta-item"><strong>2008 · 2019 · 2022</strong><span>Three study years</span></div>
+  <div class="meta-item"><strong>29 / 33 / 41</strong><span>Environmental raster channels, by year</span></div>
+  <div class="meta-item"><strong>Public dashboard</strong><span>Maps, measured sites and uncertainty</span></div>
+</div></div>
+<section id="overview"><div class="wrap problem-grid">
+  <div><div class="eyebrow">Why this matters</div><h2>Measurements are sparse. Environmental context is not.</h2>
+    <p>PFAS are persistent contaminants that can accumulate in fish, yet collecting laboratory measurements across lakes and rivers is expensive. Sparse monitoring leaves gaps when identifying likely contamination hotspots and prioritizing further sampling.</p>
+    <p>FOCUS learns from environmental proxies—including land cover, industrial sources, and water flow—to produce spatial risk predictions. It also trains the shared model around a practical downstream task: estimating PFOS-based fish-consumption limits.</p>
+  </div>
+  <aside class="insight"><strong>The central idea</strong><p>A useful contamination model should learn not only where risk may occur, but how its predictions affect environmental decisions.</p></aside>
+</div></section>
+<section id="approach" class="method"><div class="wrap">
+  <div class="section-head"><div class="eyebrow">The method</div><h2>One shared model, two related tasks.</h2><p class="section-lede">FOCUS combines environmental pretraining, noise-aware segmentation and a flow-informed advisory head. The two outputs share the same geospatial encoder.</p></div>
+  <div class="methodgrid">
+    <article class="methodcard"><span class="method-num">01 / REPRESENTATION</span><h3>Environmental foundation model</h3><p>A masked autoencoder learns representations directly from hydrology, land cover and source-proximity rasters, rather than only generic satellite imagery.</p><div class="small">Task-specific pretraining</div></article>
+    <article class="methodcard"><span class="method-num">02 / MAPPING</span><h3>Learning from sparse labels</h3><p>Point-level contamination observations are expanded across surface-water pixels for training, with physically informed confidence weights to reduce the influence of uncertain labels.</p><div class="small">Hydrology-informed segmentation loss</div></article>
+    <article class="methodcard"><span class="method-num">03 / DECISION-MAKING</span><h3>Fish-advisory learning</h3><p>Hydrological attention integrates D8-connected context to predict species-conditioned PFOS concentration, then optimizes an asymmetric fish-consumption decision loss.</p><div class="small">Decision-focused training</div></article>
+  </div>
+  <div class="model-flow" role="group" aria-label="Simplified FOCUS prediction pipeline"><div class="flow-unit">Environmental raster inputs</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-unit">Shared foundation encoder</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-unit out">Contamination map + fish advisory</div></div>
+</div></section>
+<section id="results"><div class="wrap">
+  <div class="section-head"><div class="eyebrow">Results</div><h2>Improving safety-sensitive decisions.</h2><p class="section-lede">The AAAI 2027 experiments compare decision-focused learning with concentration-only training under the same EPA-methodology consumption rule.</p></div>
+  <div class="results-wrap">
+    <div class="chart-panel">
+      <h3>Mean unsafe excess in predicted fish consumption</h3>
+      <p class="chart-sub">Relative to the concentration-only baseline in each year · lower is better</p>
+      <div class="chart-legend"><span><i class="swatch base"></i>Concentration-only</span><span><i class="swatch focus"></i>FOCUS</span></div>
+      <div class="chart-year"><span>2008</span><span class="chart-values">0.019 → 0.010 meals/month</span></div>
+      <div class="bar"><span class="base" style="width:100%"></span></div><div class="bar"><span class="focus" style="width:52.6%"></span></div>
+      <div class="chart-year"><span>2019</span><span class="chart-values">0.100 → 0.083 meals/month</span></div>
+      <div class="bar"><span class="base" style="width:100%"></span></div><div class="bar"><span class="focus" style="width:83%"></span></div>
+      <div class="chart-year"><span>2022</span><span class="chart-values">0.195 → 0.122 meals/month</span></div>
+      <div class="bar"><span class="base" style="width:100%"></span></div><div class="bar"><span class="focus" style="width:62.6%"></span></div>
+      <p class="chart-foot">Bar lengths are normalized separately for each year (baseline = 100%), so they illustrate relative improvement, not cross-year differences in absolute meals/month.</p>
     </div>
-    <div class="features">
-      <div class="feature"><span class="feature-num">01</span><h3>Environmental pretraining</h3><p>A masked-autoencoder backbone learns from multichannel environmental proxy rasters rather than relying solely on generic Earth-observation imagery.</p></div>
-      <div class="feature"><span class="feature-num">02</span><h3>Noise-aware segmentation</h3><p>Point measurements are expanded across water pixels for training, with a confidence-weighted focal loss that reflects environmental priors and uncertainty in those expanded labels.</p></div>
-      <div class="feature"><span class="feature-num">03</span><h3>Hydrology-informed decision learning</h3><p>A species-conditioned advisory head attends to flow-network context and predicts PFOS concentration. The concentration is passed through a differentiable EPA-methodology meals-per-month rule, with larger penalties for unsafe over-recommendations.</p></div>
+    <div class="results-copy">
+      <p>FOCUS reduced mean unsafe excess in all three evaluation years. This measures the average amount by which predicted allowable meals exceed the limit calculated from measured PFOS concentration.</p>
+      <div class="finding"><strong>Across all three years</strong>Decision-focused training reduces unsafe over-recommendations in magnitude, even when overall advisory accuracy and the asymmetric cost do not always improve simultaneously.</div>
+      <p>The tradeoff matters: in 2019, the concentration-only baseline has a slightly lower mean asymmetric decision cost. We therefore report both advisory accuracy and safety-relevant metrics rather than treating any single number as a complete measure of performance.</p>
     </div>
-  </div></section>
-  <section id="results" class="results"><div class="wrap">
-    <p class="section-kicker">Evaluation</p><h2 class="section-title">Decision-focused advisory results</h2>
-    <p class="intro">We compare decision-focused training with a concentration-only regression objective, evaluating both using the same consumption-limit rule. The values below are the three-seed averages reported in the AAAI 2027 paper.</p>
-    <div class="tablewrap"><table>
-      <thead><tr><th scope="col">Year</th><th scope="col">Metric ↓</th><th scope="col">Concentration-only</th><th scope="col">FOCUS</th></tr></thead>
-      <tbody>
-        <tr><td rowspan="3">2008</td><td>Meals/month MAE</td><td>0.048 ± 0.006</td><td class="focus">0.040 ± 0.004</td></tr>
-        <tr><td>Mean unsafe excess</td><td>0.019 ± 0.006</td><td class="focus">0.010 ± 0.004</td></tr>
-        <tr><td>Mean decision cost</td><td>0.006 ± 0.002</td><td class="focus">0.004 ± 0.001</td></tr>
-        <tr><td rowspan="3">2019</td><td>Meals/month MAE</td><td>0.601 ± 0.070</td><td class="focus">0.554 ± 0.067</td></tr>
-        <tr><td>Mean unsafe excess</td><td>0.100 ± 0.010</td><td class="focus">0.083 ± 0.018</td></tr>
-        <tr><td>Mean decision cost</td><td class="focus">0.166 ± 0.031</td><td>0.178 ± 0.030</td></tr>
-        <tr><td rowspan="3">2022</td><td>Meals/month MAE</td><td>0.892 ± 0.057</td><td class="focus">0.823 ± 0.012</td></tr>
-        <tr><td>Mean unsafe excess</td><td>0.195 ± 0.010</td><td class="focus">0.122 ± 0.034</td></tr>
-        <tr><td>Mean decision cost</td><td>0.215 ± 0.008</td><td class="focus">0.202 ± 0.014</td></tr>
-      </tbody>
-      <caption>Lower is better for each metric. Decision cost is the asymmetric log-meal-space objective; unsafe excess is measured in meals/month.</caption>
-    </table></div>
-    <p class="note">FOCUS reduces mean unsafe excess in all three years, although the concentration-only baseline has lower mean asymmetric decision cost in 2019. Results are evaluated on held-out samples, not densely observed contamination maps.</p>
-  </div></section>
-  <section id="resources"><div class="wrap">
-    <p class="section-kicker">Research materials</p><h2 class="section-title">Paper, code and public map</h2>
-    <div class="resource-links">
-      <a class="resource" href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer">Implementation <span aria-hidden="true">↗</span></a>
-      <a class="resource" href="https://pfasdashboard.netlify.app/" target="_blank" rel="noopener noreferrer">Explore the public PFAS dashboard <span aria-hidden="true">↗</span></a>
-      <a class="resource" href="https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing" target="_blank" rel="noopener noreferrer">Available raster and experiment data <span aria-hidden="true">↗</span></a>
-      <a class="resource" href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer">Earlier FOCUS preprint <span aria-hidden="true">↗</span></a>
-    </div>
-  </div></section>
-  <section id="limitations"><div class="wrap twocol">
-    <div><h2 class="section-title">Scope and limitations</h2><p>FOCUS is developed and evaluated on U.S. monitoring data. Missing industrial sources, complex hydrological processes, and uneven monitoring coverage may affect predictions. Generalization to other settings has not been established.</p></div>
-    <div><h3>Screening, not a regulatory advisory</h3><p>The risk map and modeled fish-consumption estimates support screening and sampling prioritization. They are not replacements for laboratory measurements or official fish-consumption guidance. The dashboard presents predictions with uncertainty and data limitations in mind.</p></div>
-  </div></section>
+  </div>
+  <details class="details"><summary>View full three-year advisory ablation table</summary>
+  <div class="table-scroll"><table><thead><tr><th>Year</th><th>Metric (↓)</th><th>Concentration-only</th><th>FOCUS</th></tr></thead><tbody>
+    <tr><td rowspan="3">2008</td><td>Meals/month MAE</td><td>0.048 ± 0.006</td><td class="best">0.040 ± 0.004</td></tr>
+    <tr><td>Mean unsafe excess</td><td>0.019 ± 0.006</td><td class="best">0.010 ± 0.004</td></tr>
+    <tr><td>Mean decision cost</td><td>0.006 ± 0.002</td><td class="best">0.004 ± 0.001</td></tr>
+    <tr><td rowspan="3">2019</td><td>Meals/month MAE</td><td>0.601 ± 0.070</td><td class="best">0.554 ± 0.067</td></tr>
+    <tr><td>Mean unsafe excess</td><td>0.100 ± 0.010</td><td class="best">0.083 ± 0.018</td></tr>
+    <tr><td>Mean decision cost</td><td class="best">0.166 ± 0.031</td><td>0.178 ± 0.030</td></tr>
+    <tr><td rowspan="3">2022</td><td>Meals/month MAE</td><td>0.892 ± 0.057</td><td class="best">0.823 ± 0.012</td></tr>
+    <tr><td>Mean unsafe excess</td><td>0.195 ± 0.010</td><td class="best">0.122 ± 0.034</td></tr>
+    <tr><td>Mean decision cost</td><td>0.215 ± 0.008</td><td class="best">0.202 ± 0.014</td></tr>
+  </tbody></table></div>
+  <p class="table-note">Mean ± standard deviation across three runs. Results were evaluated at held-out measured observations, not against dense ground truth.</p></details>
+</div></section>
+<section class="deployment"><div class="wrap deployment-grid">
+  <div><div class="eyebrow">Research to practice</div><h2>Explore predictions on the public PFAS map.</h2><p>The interactive dashboard brings national-scale model predictions together with monitoring observations and uncertainty layers. It was developed iteratively with environmental agency and nonprofit stakeholders.</p>
+    <a class="btn primary" style="background:#f1f6ec;color:#24574a;border-color:#d3e6d8" href="https://pfasdashboard.netlify.app/" target="_blank" rel="noopener noreferrer">Open interactive dashboard ↗</a>
+  </div>
+  <div class="dashboard-preview" aria-label="Schematic preview of a risk map interface; not the actual dashboard">
+    <div class="dashboard-top"><span>FOCUS · Risk map</span><span>CONCEPTUAL PREVIEW</span></div>
+    <div class="dashboard-inner"><svg viewBox="0 0 410 188" role="img" aria-label="Stylized map showing waterways and risk overlay">
+      <rect width="410" height="188" fill="#eef3e9"/>
+      <path d="M0 66L80 34L157 70L255 23L350 49L410 30V188H0Z" fill="#dce8d4"/>
+      <path d="M-20 170C45 151 96 168 133 121S220 115 266 75S329 70 424 12" stroke="#2b829a" stroke-width="10" fill="none" opacity=".72"/>
+      <path d="M7 20L102 71L142 119M283 189L248 126L266 75" stroke="#83bfc1" stroke-width="7" fill="none"/>
+      <circle cx="150" cy="113" r="49" fill="#dc9a72" opacity=".45"/><circle cx="160" cy="113" r="24" fill="#d97c5d" opacity=".4"/>
+      <circle cx="266" cy="75" r="32" fill="#dcb87c" opacity=".42"/>
+      <circle cx="134" cy="121" r="4.5" fill="#1f6255" stroke="white" stroke-width="2"/>
+      <circle cx="266" cy="75" r="4.5" fill="#1f6255" stroke="white" stroke-width="2"/>
+      <g fill="none" stroke="#b3c5b5" stroke-width=".6" opacity=".55"><path d="M0 35H410M0 70H410M0 105H410M0 140H410M0 175H410M35 0V188M70 0V188M105 0V188M140 0V188M175 0V188M210 0V188M245 0V188M280 0V188M315 0V188M350 0V188M385 0V188"/></g>
+    </svg></div>
+    <div class="dashboard-bottom"><span>Screening-level risk · schematic</span><span>View actual map ↗</span></div>
+  </div>
+</div></section>
+<section id="resources"><div class="wrap">
+  <div class="section-head"><div class="eyebrow">Resources</div><h2>Paper, code and data.</h2><p class="section-lede">Explore the implementation, available environmental raster data and the public-facing map.</p></div>
+  <div class="resources-grid">
+    <a class="resource" href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer"><strong>Implementation</strong><span>Training and evaluation code for FOCUS.</span><i>GitHub ↗</i></a>
+    <a class="resource" href="https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing" target="_blank" rel="noopener noreferrer"><strong>Environmental data</strong><span>Processed samples and available raster resources.</span><i>Data folder ↗</i></a>
+    <a class="resource" href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer"><strong>Earlier preprint</strong><span>FOCUS preprint preceding the new decision-focused component.</span><i>arXiv ↗</i></a>
+  </div>
+  <div class="caution"><strong>Use and limitations.</strong> FOCUS predictions are intended for screening and follow-up sampling prioritization, not as replacements for laboratory measurements or official fish-consumption advisories. The model has been developed and evaluated on U.S. monitoring data; missing sources, sparse observations, and complex flow can affect predictions.</div>
+</div></section>
 </main>
-<footer class="footer wrap"><span>FOCUS · AAAI 2027 AI for Social Impact</span><a href="#top">Back to top ↑</a></footer>
+<footer><div class="wrap footer-inner"><span>FOCUS on Contamination · AAAI 2027 AI for Social Impact</span><span>University of Michigan · Environmental Working Group · UC Davis</span></div></footer>
 </body></html>
