@@ -1799,6 +1799,7 @@ def evaluate_decision_branch(
     device: torch.device,
     nondetect_value_ng_g: Optional[float] = None,
     nondetect_atol: float = 1e-6,
+    export_predictions_csv: Optional[Path] = None,
 ):
     """
     Concentration and meal-recommendation metrics.
@@ -1810,6 +1811,7 @@ def evaluate_decision_branch(
     use_flow = model.flow_refinement is not None
 
     true_concentration_chunks, pred_concentration_chunks = [], []
+    prediction_records = []
 
     for batch in data_loader:
         images = batch["images"].to(device)
@@ -1828,6 +1830,14 @@ def evaluate_decision_branch(
         pred_concentration_chunks.append(
             outputs["pred_concentration_ng_g"][valid].clamp_min(0.0).cpu()
         )
+        if export_predictions_csv is not None:
+            for image_idx, fish_idx in valid.nonzero(as_tuple=False).tolist():
+                prediction_records.append({
+                    "image_name": os.path.basename(batch["image_paths"][image_idx]),
+                    "species_id": int(batch["species_ids"][image_idx, fish_idx]),
+                    "observation_row": int(batch["observation_rows"][image_idx, fish_idx]),
+                    "observation_col": int(batch["observation_cols"][image_idx, fish_idx]),
+                })
 
     if not true_concentration_chunks:
         raise RuntimeError("No valid fish observations were found in evaluation.")
@@ -1844,6 +1854,10 @@ def evaluate_decision_branch(
         )
         if detected.sum() == 0:
             raise RuntimeError("No detected observations remain after filtering.")
+        if export_predictions_csv is not None:
+            prediction_records = [
+                record for record, keep in zip(prediction_records, detected) if keep
+            ]
         detected = torch.from_numpy(detected)
         true_concentration = true_concentration[detected]
         pred_concentration = pred_concentration[detected]
@@ -1881,6 +1895,21 @@ def evaluate_decision_branch(
             + dfl_config.overprotective_cost * np.maximum(-log_error, 0.0) ** 2
         )
     )
+
+    if export_predictions_csv is not None:
+        csv_path = Path(export_predictions_csv)
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        if len(prediction_records) != len(true_concentration):
+            raise RuntimeError("CSV identifiers and valid observations are misaligned.")
+        table = pd.DataFrame(prediction_records)
+        table["true_pfos_ng_g"] = true_concentration
+        table["pred_pfos_ng_g"] = pred_concentration
+        table["true_meals_per_month"] = true_meals
+        table["pred_meals_per_month"] = pred_meals
+        table["meal_error"] = meal_error
+        table["unsafe_excess_meals_per_month"] = unsafe_excess
+        table.to_csv(csv_path, index=False)
+        logger.info("Wrote %d fish observations to %s", len(table), csv_path)
 
     return {
         "concentration_mae_ng_g": concentration_mae,
@@ -2260,6 +2289,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         dfl_config=dfl_config,
         device=device,
         nondetect_value_ng_g=args.nondetect_value,
+        export_predictions_csv=args.export_predictions_csv,
     )
     logger.info("Continuous DFL test metrics (detected only):")
     for name, value in decision_metrics.items():
