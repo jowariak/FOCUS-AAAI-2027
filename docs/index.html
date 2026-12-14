@@ -133,6 +133,37 @@ footer a{color:var(--forest)}
 @media(max-width:920px){.hero-grid{grid-template-columns:1fr;gap:35px}.figure-card{max-width:650px}.problem-grid,.results-wrap,.deployment-grid{grid-template-columns:1fr;gap:30px}.insight{max-width:none}.resources-grid{grid-template-columns:1fr 1fr}.methodgrid{gap:9px}.methodcard{padding:25px 18px}}
 @media(max-width:620px){.wrap{width:calc(100% - 36px)}.hero{padding:49px 0 46px}section{padding:61px 0}.navlinks{gap:12px}.navlinks a:not(.code){display:none}.hero-grid{gap:23px}.meta{grid-template-columns:1fr 1fr}.meta-item{padding:17px}.meta-item:first-child{padding-left:17px}.meta-item:last-child{grid-column:1/-1;border-top:1px solid var(--line);padding-left:17px}.meta-item:nth-child(2){border-right:0}.methodgrid,.resources-grid{grid-template-columns:1fr}.methodcard{min-height:0}.methodcard h3{margin-top:18px}.model-flow{justify-content:flex-start}.flow-unit{font-size:11px}.subtitle{font-size:17px}.footer-inner{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Research visual motion: quiet, purposeful, and accessible. */
+@keyframes flowAlongRiver { to { stroke-dashoffset:-172; } }
+@keyframes markerHalo { 0%,100% { opacity:.20; transform:scale(.86); } 50% { opacity:.52; transform:scale(1.12); } }
+@keyframes gentleLift { 0%,100% { transform:translateY(0) rotate(.5deg); } 50% { transform:translateY(-5px) rotate(.5deg); } }
+.flow-trace,.dashboard-flow-trace{stroke-dasharray:3 34;animation:flowAlongRiver 10s linear infinite;pointer-events:none}
+.dashboard-flow-trace{animation-duration:13s;stroke-dasharray:3 24}
+.source-halo,.sample-halo,.risk-halo{transform-box:fill-box;transform-origin:center;animation:markerHalo 5s ease-in-out infinite;pointer-events:none}
+.sample-halo{animation-duration:6.5s;animation-delay:-2s}
+.risk-halo{animation-duration:7s}
+.figure-card{animation:gentleLift 11s ease-in-out infinite}
+.btn,.methodcard,.resource,.dashboard-preview{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease,background-color .25s ease}
+@media(hover:hover){
+  .methodcard:hover,.resource:hover,.dashboard-preview:hover{transform:translateY(-3px);box-shadow:0 10px 28px #143a3518}
+  .btn:hover{transform:translateY(-1px)}
+}
+/* JS only adds motion-ready when observers work, leaving plain HTML fully visible. */
+.motion-ready [data-reveal]{opacity:0;transform:translateY(16px);transition:opacity .76s ease,transform .76s cubic-bezier(.2,.75,.2,1)}
+.motion-ready [data-reveal].is-visible{opacity:1;transform:none}
+.motion-ready .methodcard[data-reveal]:nth-child(2){transition-delay:.09s}
+.motion-ready .methodcard[data-reveal]:nth-child(3){transition-delay:.18s}
+.chart-panel .bar span{transform-origin:left center}
+.motion-ready .chart-panel .bar span{transition:transform 1.25s cubic-bezier(.22,.75,.24,1)}
+.motion-ready .chart-panel:not(.bars-in-view) .bar span{transform:scaleX(.02)}
+.motion-ready .chart-panel.bars-in-view .bar span{transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){
+  .figure-card,.flow-trace,.dashboard-flow-trace,.source-halo,.sample-halo,.risk-halo{animation:none!important}
+  .motion-ready [data-reveal],.motion-ready [data-reveal].is-visible{opacity:1!important;transform:none!important;transition:none!important}
+  .motion-ready .chart-panel .bar span,.motion-ready .chart-panel:not(.bars-in-view) .bar span{transform:none!important;transition:none!important}
+  .methodcard,.resource,.dashboard-preview,.btn{transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -170,16 +201,21 @@ footer a{color:var(--forest)}
       <path d="M354 425L404 322L520 283L580 318V425Z" fill="#d7e9df"/>
       <path d="M410 0L330 65L325 136L273 197L306 260L349 328L405 425" fill="none" stroke="#b8d6d9" stroke-width="35" stroke-linecap="round"/>
       <path d="M410 0L330 65L325 136L273 197L306 260L349 328L405 425" fill="none" stroke="#74b1bc" stroke-width="13" stroke-linecap="round"/>
+      <path class="flow-trace" d="M410 0L330 65L325 136L273 197L306 260L349 328L405 425" fill="none" stroke="#f4fff8" stroke-width="3" stroke-linecap="round" opacity=".7" aria-hidden="true"/>
       <path d="M0 165L87 171L150 205L273 197M580 136L463 140L382 176L273 197M45 385L157 328L239 270L306 260M580 299L488 322L406 318L349 328" fill="none" stroke="#89c5c6" stroke-width="11" stroke-linecap="round"/>
       <path d="M0 165L87 171L150 205L273 197M580 136L463 140L382 176L273 197M45 385L157 328L239 270L306 260M580 299L488 322L406 318L349 328" fill="none" stroke="#428e9b" stroke-width="4" stroke-linecap="round"/>
+      <path class="flow-trace" d="M0 165L87 171L150 205L273 197M580 136L463 140L382 176L273 197M45 385L157 328L239 270L306 260M580 299L488 322L406 318L349 328" fill="none" stroke="#e9f8ed" stroke-width="1.7" stroke-linecap="round" opacity=".62" aria-hidden="true"/>
       <rect width="580" height="425" fill="url(#raster)"/>
       <path d="M325 136L283 191" stroke="#27778b" stroke-width="2.4" marker-end="url(#flowtip)" fill="none"/>
       <path d="M319 280L350 332" stroke="#27778b" stroke-width="2.4" marker-end="url(#flowtip)" fill="none"/>
       <circle cx="205" cy="141" r="35" fill="#e9b69e" opacity=".48"/><circle cx="205" cy="141" r="18" fill="#e4a58a" opacity=".5"/>
+      <circle class="source-halo" cx="205" cy="141" r="19" fill="none" stroke="#cb795e" stroke-width="2" aria-hidden="true"/>
       <circle cx="205" cy="141" r="8" fill="#c76d51" stroke="#fff8ed" stroke-width="3"/>
       <circle cx="360" cy="252" r="42" fill="#e7b79d" opacity=".3"/>
+      <circle class="source-halo" cx="360" cy="252" r="18" fill="none" stroke="#cb795e" stroke-width="2" aria-hidden="true"/>
       <circle cx="360" cy="252" r="7.5" fill="#c76d51" stroke="#fff8ed" stroke-width="2.5"/>
       <circle cx="150" cy="205" r="9" fill="white" stroke="#255c53" stroke-width="3"/>
+      <circle class="sample-halo" cx="347" cy="327" r="18" fill="none" stroke="#255c53" stroke-width="2" aria-hidden="true"/>
       <circle cx="347" cy="327" r="9" fill="white" stroke="#255c53" stroke-width="3"/>
       <circle cx="460" cy="141" r="9" fill="white" stroke="#255c53" stroke-width="3"/>
       <path d="M205 132L171 94L83 94" fill="none" stroke="#ac745b" stroke-dasharray="4 4" stroke-width="1.6"/>
@@ -207,21 +243,21 @@ footer a{color:var(--forest)}
     <p>PFAS are persistent contaminants that can accumulate in fish, yet collecting laboratory measurements across lakes and rivers is expensive. Sparse monitoring leaves gaps when identifying likely contamination hotspots and prioritizing further sampling.</p>
     <p>FOCUS learns from environmental proxies—including land cover, industrial sources, and water flow—to produce spatial risk predictions. It also trains the shared model around a practical downstream task: estimating PFOS-based fish-consumption limits.</p>
   </div>
-  <aside class="insight"><strong>The central idea</strong><p>A useful contamination model should learn not only where risk may occur, but how its predictions affect environmental decisions.</p></aside>
+  <aside class="insight" data-reveal><strong>The central idea</strong><p>A useful contamination model should learn not only where risk may occur, but how its predictions affect environmental decisions.</p></aside>
 </div></section>
 <section id="approach" class="method"><div class="wrap">
-  <div class="section-head"><div class="eyebrow">The method</div><h2>One shared model, two related tasks.</h2><p class="section-lede">FOCUS combines environmental pretraining, noise-aware segmentation and a flow-informed advisory head. The two outputs share the same geospatial encoder.</p></div>
+  <div class="section-head" data-reveal><div class="eyebrow">The method</div><h2>One shared model, two related tasks.</h2><p class="section-lede">FOCUS combines environmental pretraining, noise-aware segmentation and a flow-informed advisory head. The two outputs share the same geospatial encoder.</p></div>
   <div class="methodgrid">
-    <article class="methodcard"><span class="method-num">01 / REPRESENTATION</span><h3>Environmental foundation model</h3><p>A masked autoencoder learns representations directly from hydrology, land cover and source-proximity rasters, rather than only generic satellite imagery.</p><div class="small">Task-specific pretraining</div></article>
-    <article class="methodcard"><span class="method-num">02 / MAPPING</span><h3>Learning from sparse labels</h3><p>Point-level contamination observations are expanded across surface-water pixels for training, with physically informed confidence weights to reduce the influence of uncertain labels.</p><div class="small">Hydrology-informed segmentation loss</div></article>
-    <article class="methodcard"><span class="method-num">03 / DECISION-MAKING</span><h3>Fish-advisory learning</h3><p>Hydrological attention integrates D8-connected context to predict species-conditioned PFOS concentration, then optimizes an asymmetric fish-consumption decision loss.</p><div class="small">Decision-focused training</div></article>
+    <article class="methodcard" data-reveal><span class="method-num">01 / REPRESENTATION</span><h3>Environmental foundation model</h3><p>A masked autoencoder learns representations directly from hydrology, land cover and source-proximity rasters, rather than only generic satellite imagery.</p><div class="small">Task-specific pretraining</div></article>
+    <article class="methodcard" data-reveal><span class="method-num">02 / MAPPING</span><h3>Learning from sparse labels</h3><p>Point-level contamination observations are expanded across surface-water pixels for training, with physically informed confidence weights to reduce the influence of uncertain labels.</p><div class="small">Hydrology-informed segmentation loss</div></article>
+    <article class="methodcard" data-reveal><span class="method-num">03 / DECISION-MAKING</span><h3>Fish-advisory learning</h3><p>Hydrological attention integrates D8-connected context to predict species-conditioned PFOS concentration, then optimizes an asymmetric fish-consumption decision loss.</p><div class="small">Decision-focused training</div></article>
   </div>
   <div class="model-flow" role="group" aria-label="Simplified FOCUS prediction pipeline"><div class="flow-unit">Environmental raster inputs</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-unit">Shared foundation encoder</div><span class="flow-arrow" aria-hidden="true">→</span><div class="flow-unit out">Contamination map + fish advisory</div></div>
 </div></section>
 <section id="results"><div class="wrap">
-  <div class="section-head"><div class="eyebrow">Results</div><h2>Improving safety-sensitive decisions.</h2><p class="section-lede">The AAAI 2027 experiments compare decision-focused learning with concentration-only training under the same EPA-methodology consumption rule.</p></div>
+  <div class="section-head" data-reveal><div class="eyebrow">Results</div><h2>Improving safety-sensitive decisions.</h2><p class="section-lede">The AAAI 2027 experiments compare decision-focused learning with concentration-only training under the same EPA-methodology consumption rule.</p></div>
   <div class="results-wrap">
-    <div class="chart-panel">
+    <div class="chart-panel" data-reveal>
       <h3>Mean unsafe excess in predicted fish consumption</h3>
       <p class="chart-sub">Relative to the concentration-only baseline in each year · lower is better</p>
       <div class="chart-legend"><span><i class="swatch base"></i>Concentration-only</span><span><i class="swatch focus"></i>FOCUS</span></div>
@@ -233,7 +269,7 @@ footer a{color:var(--forest)}
       <div class="bar"><span class="base" style="width:100%"></span></div><div class="bar"><span class="focus" style="width:62.6%"></span></div>
       <p class="chart-foot">Bar lengths are normalized separately for each year (baseline = 100%), so they illustrate relative improvement, not cross-year differences in absolute meals/month.</p>
     </div>
-    <div class="results-copy">
+    <div class="results-copy" data-reveal>
       <p>FOCUS reduced mean unsafe excess in all three evaluation years. This measures the average amount by which predicted allowable meals exceed the limit calculated from measured PFOS concentration.</p>
       <div class="finding"><strong>Across all three years</strong>Decision-focused training reduces unsafe over-recommendations in magnitude, even when overall advisory accuracy and the asymmetric cost do not always improve simultaneously.</div>
       <p>The tradeoff matters: in 2019, the concentration-only baseline has a slightly lower mean asymmetric decision cost. We therefore report both advisory accuracy and safety-relevant metrics rather than treating any single number as a complete measure of performance.</p>
@@ -257,13 +293,15 @@ footer a{color:var(--forest)}
   <div><div class="eyebrow">Research to practice</div><h2>Explore predictions on the public PFAS map.</h2><p>The interactive dashboard brings national-scale model predictions together with monitoring observations and uncertainty layers. It was developed iteratively with environmental agency and nonprofit stakeholders.</p>
     <a class="btn primary" style="background:#f1f6ec;color:#24574a;border-color:#d3e6d8" href="https://pfasdashboard.netlify.app/" target="_blank" rel="noopener noreferrer">Open interactive dashboard ↗</a>
   </div>
-  <div class="dashboard-preview" aria-label="Schematic preview of a risk map interface; not the actual dashboard">
+  <div class="dashboard-preview" data-reveal aria-label="Schematic preview of a risk map interface; not the actual dashboard">
     <div class="dashboard-top"><span>FOCUS · Risk map</span><span>CONCEPTUAL PREVIEW</span></div>
     <div class="dashboard-inner"><svg viewBox="0 0 410 188" role="img" aria-label="Stylized map showing waterways and risk overlay">
       <rect width="410" height="188" fill="#eef3e9"/>
       <path d="M0 66L80 34L157 70L255 23L350 49L410 30V188H0Z" fill="#dce8d4"/>
       <path d="M-20 170C45 151 96 168 133 121S220 115 266 75S329 70 424 12" stroke="#2b829a" stroke-width="10" fill="none" opacity=".72"/>
+      <path class="dashboard-flow-trace" d="M424 12C329 70 302 48 266 75S170 74 133 121S45 151 -20 170" stroke="#f3fff8" stroke-width="2.7" stroke-linecap="round" fill="none" opacity=".83" aria-hidden="true"/>
       <path d="M7 20L102 71L142 119M283 189L248 126L266 75" stroke="#83bfc1" stroke-width="7" fill="none"/>
+      <circle class="risk-halo" cx="150" cy="113" r="54" fill="none" stroke="#ce8463" stroke-width="3" aria-hidden="true"/>
       <circle cx="150" cy="113" r="49" fill="#dc9a72" opacity=".45"/><circle cx="160" cy="113" r="24" fill="#d97c5d" opacity=".4"/>
       <circle cx="266" cy="75" r="32" fill="#dcb87c" opacity=".42"/>
       <circle cx="134" cy="121" r="4.5" fill="#1f6255" stroke="white" stroke-width="2"/>
@@ -274,14 +312,43 @@ footer a{color:var(--forest)}
   </div>
 </div></section>
 <section id="resources"><div class="wrap">
-  <div class="section-head"><div class="eyebrow">Resources</div><h2>Paper, code and data.</h2><p class="section-lede">Explore the implementation, available environmental raster data and the public-facing map.</p></div>
+  <div class="section-head" data-reveal><div class="eyebrow">Resources</div><h2>Paper, code and data.</h2><p class="section-lede">Explore the implementation, available environmental raster data and the public-facing map.</p></div>
   <div class="resources-grid">
-    <a class="resource" href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer"><strong>Implementation</strong><span>Training and evaluation code for FOCUS.</span><i>GitHub ↗</i></a>
-    <a class="resource" href="https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing" target="_blank" rel="noopener noreferrer"><strong>Environmental data</strong><span>Processed samples and available raster resources.</span><i>Data folder ↗</i></a>
-    <a class="resource" href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer"><strong>Earlier preprint</strong><span>FOCUS preprint preceding the new decision-focused component.</span><i>arXiv ↗</i></a>
+    <a class="resource" data-reveal href="https://github.com/jowariak/FOCUS-AAAI-2027" target="_blank" rel="noopener noreferrer"><strong>Implementation</strong><span>Training and evaluation code for FOCUS.</span><i>GitHub ↗</i></a>
+    <a class="resource" data-reveal href="https://drive.google.com/drive/folders/1vS_7bhIf4jZSUP9UZ4tamWrc4jtM5HU_?usp=sharing" target="_blank" rel="noopener noreferrer"><strong>Environmental data</strong><span>Processed samples and available raster resources.</span><i>Data folder ↗</i></a>
+    <a class="resource" data-reveal href="https://arxiv.org/abs/2502.14894" target="_blank" rel="noopener noreferrer"><strong>Earlier preprint</strong><span>FOCUS preprint preceding the new decision-focused component.</span><i>arXiv ↗</i></a>
   </div>
   <div class="caution"><strong>Use and limitations.</strong> FOCUS predictions are intended for screening and follow-up sampling prioritization, not as replacements for laboratory measurements or official fish-consumption advisories. The model has been developed and evaluated on U.S. monitoring data; missing sources, sparse observations, and complex flow can affect predictions.</div>
 </div></section>
 </main>
 <footer><div class="wrap footer-inner"><span>FOCUS on Contamination · AAAI 2027 AI for Social Impact</span><span>University of Michigan · Environmental Working Group · UC Davis</span></div></footer>
+<script>
+/* Progressive enhancement: no JS means all sections and chart bars remain visible. */
+(function () {
+  if (!('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reveals = Array.from(document.querySelectorAll('[data-reveal]'));
+  const chart = document.querySelector('.chart-panel');
+  if (!reveals.length) return;
+  document.documentElement.classList.add('motion-ready');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({target,isIntersecting}) => {
+      if (!isIntersecting) return;
+      target.classList.add('is-visible');
+      if (target === chart) chart.classList.add('bars-in-view');
+      observer.unobserve(target);
+    });
+  }, {threshold:0.08,rootMargin:'0px 0px -25px 0px'});
+  reveals.forEach((el) => observer.observe(el));
+  /* Browsers may restore the page mid-scroll; always reveal nearby content. */
+  requestAnimationFrame(() => reveals.forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.classList.add('is-visible');
+      if (el === chart) chart.classList.add('bars-in-view');
+      observer.unobserve(el);
+    }
+  }));
+})();
+</script>
 </body></html>
